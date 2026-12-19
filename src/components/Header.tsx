@@ -1,16 +1,39 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { categoryKeys } from "@/lib/i18n";
+import { mediaUrl } from "@/lib/media";
+import { loc } from "@/lib/types";
 import { Close, Menu } from "./Icons";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Logo } from "./Logo";
 import { useShop } from "./ShopProvider";
 
+export function usePages() {
+  const { t } = useShop();
+  return [
+    { href: "/products", label: t.nav.catalog },
+    { href: "/promotions", label: t.nav.promotions },
+    { href: "/gallery", label: t.nav.gallery },
+    { href: "/about", label: t.nav.about },
+    { href: "/contact", label: t.nav.contact },
+  ];
+}
+
 export function Header() {
-  const { t, showCategory } = useShop();
+  const { t, settings, categories, locale } = useShop();
+  const pages = usePages();
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [openedAt, setOpenedAt] = useState(pathname);
+
+  // Close the menu whenever the route changes.
+  if (open && openedAt !== pathname) {
+    setOpen(false);
+    setOpenedAt(pathname);
+  }
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -27,6 +50,10 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  const name = settings.business_name || "Optom Market";
+  const logo = mediaUrl(settings.logo_path);
+  const solid = scrolled || pathname !== "/";
+
   return (
     <>
       <a
@@ -37,47 +64,59 @@ export function Header() {
       </a>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-          scrolled
-            ? "border-b border-line/80 bg-paper/85 backdrop-blur-xl"
-            : "border-b border-transparent bg-paper/0"
+          solid ? "border-b border-line/80 bg-paper/85 backdrop-blur-xl" : "border-b border-transparent bg-paper/0"
         }`}
       >
         <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
-          <a href="#top" aria-label="hammasi — home" className="shrink-0">
-            <Logo />
-          </a>
+          <Link href="/" aria-label={`${name} — ${t.nav.home}`} className="shrink-0">
+            <Logo name={name} logoUrl={logo} />
+          </Link>
 
-          <nav aria-label="Departments" className="hidden xl:block">
+          <nav aria-label={t.nav.main} className="hidden lg:block">
             <ul className="flex items-center gap-1">
-              {categoryKeys.map((k) => (
-                <li key={k}>
-                  <button
-                    type="button"
-                    onClick={() => showCategory(k)}
-                    className="group relative rounded-full px-3.5 py-2 text-[0.92rem] text-graphite/80 transition-colors hover:text-graphite"
-                  >
-                    {t.categories[k].name}
-                    <span className="absolute inset-x-3.5 bottom-1 h-px origin-left scale-x-0 bg-cobalt transition-transform duration-500 ease-out-soft group-hover:scale-x-100" />
-                  </button>
-                </li>
-              ))}
+              {pages.map((p) => {
+                const active = pathname === p.href || pathname.startsWith(p.href + "/");
+                return (
+                  <li key={p.href}>
+                    <Link
+                      href={p.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`group relative block rounded-full px-3.5 py-2 text-[0.92rem] transition-colors hover:text-graphite ${
+                        active ? "text-graphite" : "text-graphite/75"
+                      }`}
+                    >
+                      {p.label}
+                      <span
+                        className={`absolute inset-x-3.5 bottom-1 h-px origin-left bg-cobalt transition-transform duration-500 ease-out-soft group-hover:scale-x-100 ${
+                          active ? "scale-x-100" : "scale-x-0"
+                        }`}
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden sm:block"><LanguageSwitch /></div>
-            <a
-              href="#contact"
+            <div className="hidden sm:block">
+              <LanguageSwitch />
+            </div>
+            <Link
+              href="/contact"
               className="hidden h-10 items-center rounded-full bg-cobalt px-5 text-[0.9rem] font-medium text-white transition-colors duration-300 hover:bg-cobalt-deep md:inline-flex"
             >
-              {t.nav.contact}
-            </a>
+              {t.nav.contactCta}
+            </Link>
             <button
               type="button"
-              onClick={() => setOpen(true)}
+              onClick={() => {
+                setOpen(true);
+                setOpenedAt(pathname);
+              }}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-[0.9rem] xl:hidden"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-[0.9rem] lg:hidden"
             >
               <Menu className="h-4 w-4" />
               {t.nav.menu}
@@ -92,12 +131,12 @@ export function Header() {
         role="dialog"
         aria-modal="true"
         aria-label={t.nav.menu}
-        className={`fixed inset-0 z-[55] flex flex-col bg-paper transition-[opacity,visibility] duration-500 xl:hidden ${
+        className={`fixed inset-0 z-[55] flex flex-col bg-paper transition-[opacity,visibility] duration-500 lg:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
         <div className="flex h-[72px] items-center justify-between px-5 sm:px-8">
-          <Logo />
+          <Logo name={name} logoUrl={logo} />
           <button
             type="button"
             onClick={() => setOpen(false)}
@@ -107,11 +146,11 @@ export function Header() {
             {t.nav.close}
           </button>
         </div>
-        <nav aria-label="Departments" className="flex-1 overflow-y-auto px-5 pt-6 sm:px-8">
+        <nav aria-label={t.nav.main} className="flex-1 overflow-y-auto px-5 pt-4 pb-8 sm:px-8">
           <ul className="border-t border-line">
-            {categoryKeys.map((k, i) => (
+            {[{ href: "/", label: t.nav.home }, ...pages].map((p, i) => (
               <li
-                key={k}
+                key={p.href}
                 className="border-b border-line transition-[opacity,transform] duration-700 ease-out-soft"
                 style={{
                   transitionDelay: open ? `${80 + i * 45}ms` : "0ms",
@@ -119,31 +158,37 @@ export function Header() {
                   transform: open ? "none" : "translateY(12px)",
                 }}
               >
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    showCategory(k);
-                  }}
-                  className="flex w-full items-baseline justify-between py-4 text-left"
-                >
-                  <span className="font-display text-[1.65rem] font-light tracking-[-0.03em]">
-                    {t.categories[k].name}
-                  </span>
-                </button>
+                <Link href={p.href} onClick={() => setOpen(false)} className="block py-4">
+                  <span className="font-display text-[1.65rem] font-light tracking-[-0.03em]">{p.label}</span>
+                </Link>
               </li>
             ))}
           </ul>
+          {categories.length > 0 && (
+            <ul className="mt-8 flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <li key={c.id}>
+                  <Link
+                    href={`/products?c=${c.slug}`}
+                    onClick={() => setOpen(false)}
+                    className="inline-flex h-10 items-center rounded-full bg-white px-4 text-[0.9rem]"
+                  >
+                    {loc(c, "name", locale)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </nav>
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-5 sm:px-8">
           <LanguageSwitch />
-          <a
-            href="#contact"
+          <Link
+            href="/contact"
             onClick={() => setOpen(false)}
             className="inline-flex h-11 items-center rounded-full bg-cobalt px-6 font-medium text-white"
           >
-            {t.nav.contact}
-          </a>
+            {t.nav.contactCta}
+          </Link>
         </div>
       </div>
     </>

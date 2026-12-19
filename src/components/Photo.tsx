@@ -7,10 +7,13 @@ type Props = {
   className?: string;
   imgClassName?: string;
   priority?: boolean;
+  /** "contain" shows the whole photo (product shots); "cover" fills the frame. */
+  fit?: "cover" | "contain";
 };
 
-/** Image in a warm-stone well, so empty space never looks broken while loading. */
-export function Photo({ src, alt, sizes, className = "", imgClassName = "", priority }: Props) {
+/** Image in a warm-stone well, so empty space never looks broken while loading.
+ *  Aspect ratio is always preserved (object-fit), never stretched. */
+export function Photo({ src, alt, sizes, className = "", imgClassName = "", priority, fit = "cover" }: Props) {
   return (
     <div className={`relative overflow-hidden bg-stone ${className}`}>
       <Image
@@ -19,7 +22,7 @@ export function Photo({ src, alt, sizes, className = "", imgClassName = "", prio
         fill
         sizes={sizes}
         priority={priority}
-        className={`object-cover ${imgClassName}`}
+        className={`${fit === "contain" ? "object-contain" : "object-cover"} ${imgClassName}`}
       />
     </div>
   );

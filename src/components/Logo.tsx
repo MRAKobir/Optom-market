@@ -1,7 +1,4 @@
-/**
- * Temporary mark: an eight-point star (girih motif from Uzbek tilework)
- * paired with a placeholder wordmark. Replace once the brand is final.
- */
+/** Eight-point star (girih motif from Uzbek tilework), used when no logo is uploaded. */
 export function StarMark({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
@@ -14,13 +11,27 @@ export function StarMark({ className = "" }: { className?: string }) {
   );
 }
 
-export function Logo({ className = "", inverted = false }: { className?: string; inverted?: boolean }) {
+export function Logo({
+  name,
+  logoUrl,
+  className = "",
+  inverted = false,
+}: {
+  name: string;
+  logoUrl?: string | null;
+  className?: string;
+  inverted?: boolean;
+}) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <StarMark className={`h-7 w-7 ${inverted ? "text-white" : "text-cobalt"}`} />
-      <span className="font-display text-[1.15rem] font-medium tracking-[-0.03em] lowercase">
-        hammasi
-      </span>
+      {logoUrl ? (
+        // Owner-uploaded logo of any aspect ratio: fixed height, natural width.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={logoUrl} alt="" className="h-8 w-auto max-w-[120px] object-contain" />
+      ) : (
+        <StarMark className={`h-7 w-7 ${inverted ? "text-white" : "text-cobalt"}`} />
+      )}
+      <span className="font-display text-[1.1rem] font-medium tracking-[-0.03em]">{name}</span>
     </span>
   );
 }

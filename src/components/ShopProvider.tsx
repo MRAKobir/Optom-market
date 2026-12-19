@@ -6,11 +6,11 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { dictionaries, locales, type CategoryKey, type Dictionary, type Locale } from "@/lib/i18n";
+import { dictionaries, locales, type Dictionary, type Locale } from "@/lib/i18n";
+import type { Category, Settings } from "@/lib/types";
 
 const STORAGE_KEY = "market-locale";
 const listeners = new Set<() => void>();
@@ -19,7 +19,7 @@ let memoryLocale: Locale = "uz";
 function readLocale(): Locale {
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY) as Locale | null;
-    return stored && locales.includes(stored) ? stored : "uz";
+    return stored && locales.includes(stored) ? stored : memoryLocale;
   } catch {
     return memoryLocale;
   }
@@ -38,16 +38,22 @@ type ShopContext = {
   locale: Locale;
   t: Dictionary;
   setLocale: (l: Locale) => void;
-  category: CategoryKey | "all";
-  setCategory: (c: CategoryKey | "all") => void;
-  showCategory: (c: CategoryKey) => void;
+  settings: Settings;
+  categories: Category[];
 };
 
 const Ctx = createContext<ShopContext | null>(null);
 
-export function ShopProvider({ children }: { children: ReactNode }) {
+export function ShopProvider({
+  children,
+  settings,
+  categories,
+}: {
+  children: ReactNode;
+  settings: Settings;
+  categories: Category[];
+}) {
   const locale = useSyncExternalStore(subscribe, readLocale, () => "uz" as Locale);
-  const [category, setCategory] = useState<CategoryKey | "all">("all");
 
   const setLocale = useCallback((l: Locale) => {
     memoryLocale = l;
@@ -63,14 +69,9 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     document.documentElement.lang = locale;
   }, [locale]);
 
-  const showCategory = useCallback((c: CategoryKey) => {
-    setCategory(c);
-    document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-
   const value = useMemo(
-    () => ({ locale, t: dictionaries[locale], setLocale, category, setCategory, showCategory }),
-    [locale, setLocale, category, showCategory],
+    () => ({ locale, t: dictionaries[locale], setLocale, settings, categories }),
+    [locale, setLocale, settings, categories],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
@@ -80,4 +81,31 @@ export function useShop() {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("useShop must be used inside <ShopProvider>");
   return ctx;
+}
+
+/** Contact channels the owner has actually filled in. */
+export function useContacts() {
+  const { settings: s, t, locale } = useShop();
+  const address = locale === "ru" ? s.address_ru || s.address_uz : s.address_uz || s.address_ru;
+  const hours = locale === "ru" ? s.hours_ru || s.hours_uz : s.hours_uz || s.hours_ru;
+  const telegramHandle = s.telegram_url.replace(/^https:\/\/(t|telegram)\.me\//, "@").replace(/\/$/, "");
+  const rows = [
+    s.telegram_url && { key: "telegram", label: t.contact.telegram, value: telegramHandle, action: t.contact.telegramAction, href: s.telegram_url },
+    s.phone && { key: "phone", label: t.contact.phone, value: s.phone, action: t.contact.phoneAction, href: `tel:${s.phone.replace(/[^+\d]/g, "")}` },
+    s.instagram_url && {
+      key: "instagram",
+      label: t.contact.instagram,
+      value: "@" + s.instagram_url.replace(/^https:\/\/(www\.)?instagram\.com\//, "").replace(/\/.*$/, ""),
+      action: t.contact.instagramAction,
+      href: s.instagram_url,
+    },
+    (address || s.maps_url) && {
+      key: "location",
+      label: t.contact.location,
+      value: address || t.contact.locationAction,
+      action: t.contact.locationAction,
+      href: s.maps_url || null,
+    },
+  ].filter(Boolean) as { key: string; label: string; value: string; action: string; href: string | null }[];
+  return { rows, address, hours, primary: rows.find((r) => r.href) ?? null };
 }

@@ -1,12 +1,34 @@
 import type { NextConfig } from "next";
 
-// STATIC_EXPORT=1 builds a plain static site into ./out (for simple hosting).
-const isExport = process.env.STATIC_EXPORT === "1";
+const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
+  : "localhost";
 
 const nextConfig: NextConfig = {
-  ...(isExport
-    ? { output: "export" as const, images: { unoptimized: true } }
-    : { cacheComponents: true, partialPrefetching: true }),
+  images: {
+    // Only optimise images that come from this project's public media bucket.
+    remotePatterns: [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/media/**" }],
+    formats: ["image/avif", "image/webp"],
+    // Uploaded files get unique names and are never overwritten in place,
+    // so optimised copies can be cached for a long time.
+    minimumCacheTTL: 2678400,
+    deviceSizes: [640, 828, 1080, 1440, 1920],
+    imageSizes: [96, 160, 256, 384],
+  },
+  poweredByHeader: false,
+  async headers() {
+    const security = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    ];
+    return [
+      { source: "/:path*", headers: security },
+      // The admin panel must never be indexed or cached by shared caches.
+      { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

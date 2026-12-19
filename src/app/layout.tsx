@@ -1,4 +1,4 @@
-import type { Metadata, Viewport } from "next";
+import type { Viewport } from "next";
 import { Onest, Unbounded } from "next/font/google";
 import "./globals.css";
 
@@ -12,12 +12,6 @@ const body = Onest({
   variable: "--font-onest",
   subsets: ["latin", "cyrillic"],
 });
-
-export const metadata: Metadata = {
-  title: "hammasi — Kerakli hamma narsa bir joyda",
-  description:
-    "Toshkentdagi universal do'kon: elektronika, oshxona, hammom, uy-ro'zg'or, tozalash vositalari va asboblar bir tom ostida.",
-};
 
 export const viewport: Viewport = {
   themeColor: "#f5f5f2",

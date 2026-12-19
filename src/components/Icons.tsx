@@ -50,3 +50,18 @@ export const Tag = (p: P) => (
 export const Chat = (p: P) => (
   <svg {...base} {...p}><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l.9-4.4A8 8 0 1 1 20 12Z" /><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" strokeWidth={2.2} /></svg>
 );
+export const Instagram = (p: P) => (
+  <svg {...base} {...p}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.2 6.8h.01" strokeWidth={2.2} /></svg>
+);
+export const Play = (p: P) => (
+  <svg {...base} {...p}><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+);
+export const ChevronLeft = (p: P) => (
+  <svg {...base} {...p}><path d="m15 6-6 6 6 6" /></svg>
+);
+export const ChevronRight = (p: P) => (
+  <svg {...base} {...p}><path d="m9 6 6 6-6 6" /></svg>
+);
+export const Search = (p: P) => (
+  <svg {...base} {...p}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+);
