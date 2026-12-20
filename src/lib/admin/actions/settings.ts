@@ -2,7 +2,7 @@
 
 import { isSafePath } from "@/lib/media";
 import type { WhyItem } from "@/lib/types";
-import { ActionError, asAdmin, check, removeFiles, text, unreferenced } from "../server";
+import { ActionError, asAdmin, removeFiles, text, unreferenced, one } from "../server";
 
 export type SettingsInput = {
   business_name: string;
@@ -89,10 +89,8 @@ export async function saveSettings(input: SettingsInput) {
       why_items: why,
     };
 
-    const { data: old, error: e0 } = await sb.from("website_settings").select("logo_path,hero_image_path").eq("id", 1).single();
-    check(e0);
-    const { data, error } = await sb.from("website_settings").update(row).eq("id", 1).select("*").single();
-    check(error);
+    const old = one(await sb.from("website_settings").select("logo_path,hero_image_path").eq("id", 1).single());
+    const data = one(await sb.from("website_settings").update(row).eq("id", 1).select("*").single());
     const replaced = [
       old.logo_path !== row.logo_path ? old.logo_path : null,
       old.hero_image_path !== row.hero_image_path ? old.hero_image_path : null,

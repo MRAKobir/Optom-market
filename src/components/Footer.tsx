@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { mediaUrl } from "@/lib/media";
-import { loc } from "@/lib/types";
+import { departments, loc } from "@/lib/types";
 import { usePages } from "./Header";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Logo } from "./Logo";
 import { useContacts, useShop } from "./ShopProvider";
 
 export function Footer() {
-  const { t, settings, categories, locale } = useShop();
+  const { t, settings, categories: allCategories, locale } = useShop();
+  const categories = departments(allCategories);
   const pages = usePages();
   const { rows } = useContacts();
   const name = settings.business_name || "Optom Market";
@@ -28,7 +29,7 @@ export function Footer() {
               <ul className="mt-4 space-y-2.5">
                 {categories.map((c) => (
                   <li key={c.id}>
-                    <Link href={`/products?c=${c.slug}`} className="text-white/85 transition-colors hover:text-white">
+                    <Link href={`/products/${c.slug}`} className="text-white/85 transition-colors hover:text-white">
                       {loc(c, "name", locale)}
                     </Link>
                   </li>

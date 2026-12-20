@@ -99,7 +99,7 @@ export function ProductImages({ productId, initial, onChange }: { productId: str
   return (
     <Card title={t.products.images} lead={t.products.imagesLead}>
       {images.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label={t.products.images}>
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label={t.products.images}>
           {images.map((img, i) => (
             <li key={img.id} className="group overflow-hidden rounded-2xl border border-line/70 bg-paper">
               <div className="relative aspect-square bg-stone">

@@ -1,7 +1,7 @@
 "use server";
 
 import { isSafePath } from "@/lib/media";
-import { ActionError, asAdmin, bool, check, isoDate, moveRow, optionalUuid, removeFiles, text, uuid } from "../server";
+import { ActionError, asAdmin, bool, check, isoDate, moveRow, optionalUuid, removeFiles, text, uuid, one } from "../server";
 
 export type PromotionInput = {
   title_uz: string;
@@ -32,15 +32,13 @@ export async function savePromotion(id: string | null, input: PromotionInput) {
     if (row.starts_on && row.ends_on && row.starts_on > row.ends_on) throw new ActionError("dates");
     if (row.image_path && !isSafePath(row.image_path, "promotions/")) throw new ActionError("invalid");
     if (id) {
-      const { data: old, error: e0 } = await sb.from("promotions").select("image_path").eq("id", uuid(id)).single();
-      check(e0);
+      const old = one(await sb.from("promotions").select("image_path").eq("id", uuid(id)).single());
       check((await sb.from("promotions").update(row).eq("id", id)).error);
       if (old.image_path && old.image_path !== row.image_path) await removeFiles(sb, [old.image_path]);
       return { id };
     }
     const { data: first } = await sb.from("promotions").select("sort_order").order("sort_order").limit(1).maybeSingle();
-    const { data, error } = await sb.from("promotions").insert({ ...row, sort_order: (first?.sort_order ?? 10) - 10 }).select("id").single();
-    check(error);
+    const data = one(await sb.from("promotions").insert({ ...row, sort_order: (first?.sort_order ?? 10) - 10 }).select("id").single());
     return { id: data.id as string };
   });
 }
@@ -61,8 +59,7 @@ export async function movePromotion(id: string, dir: -1 | 1) {
 
 export async function deletePromotion(id: string) {
   return asAdmin(async (sb) => {
-    const { data, error } = await sb.from("promotions").delete().eq("id", uuid(id)).select("image_path").single();
-    check(error);
+    const data = one(await sb.from("promotions").delete().eq("id", uuid(id)).select("image_path").single());
     await removeFiles(sb, [data.image_path]);
     return {};
   });

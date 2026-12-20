@@ -8,6 +8,7 @@ import { deleteProduct, duplicateProduct, setProductPublished } from "@/lib/admi
 import { formatPrice } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { useAdmin } from "./AdminProvider";
+import { CategoryOptions, type CatOption } from "./CategoryOptions";
 import { ICopy, IEye, IPlus, IStar, ITrash } from "./icons";
 import { Badge, ButtonLink, EmptyState, IconButton, Input, PageHeader, Select, Spinner, Toggle, cx } from "./ui";
 
@@ -18,11 +19,12 @@ type Row = {
   price: number | null;
   is_published: boolean;
   is_featured: boolean;
+  is_new: boolean;
   category_id: string | null;
   updated_at: string;
   product_images: { id: string; thumb_path: string; sort_order: number }[];
 };
-type Cat = { id: string; name_uz: string; name_ru: string };
+type Cat = CatOption;
 
 export function ProductList({
   products,
@@ -50,7 +52,9 @@ export function ProductList({
   const name = (r: { name_uz: string; name_ru: string }) => (locale === "ru" ? r.name_ru || r.name_uz : r.name_uz || r.name_ru);
   const catName = (id: string | null) => {
     const c = categories.find((x) => x.id === id);
-    return c ? name({ name_uz: c.name_uz, name_ru: c.name_ru }) : p.noCategory;
+    if (!c) return p.noCategory;
+    const parent = categories.find((x) => x.id === c.parent_id);
+    return parent ? `${name(parent)} › ${name(c)}` : name(c);
   };
 
   const go = (patch: Record<string, string>) => {
@@ -91,7 +95,7 @@ export function ProductList({
         </form>
         <Select aria-label={p.category} value={filters.c} onChange={(e) => go({ c: e.target.value })}>
           <option value="">{p.category}: {t.common.all}</option>
-          {categories.map((c) => <option key={c.id} value={c.id}>{name(c)}</option>)}
+          <CategoryOptions categories={categories} />
           <option value="none">{p.noCategory}</option>
         </Select>
         <Select aria-label={p.status} value={filters.status} onChange={(e) => go({ status: e.target.value })}>
@@ -132,6 +136,7 @@ export function ProductList({
                   <div className="min-w-0">
                     <p className="flex items-center gap-1.5 truncate font-medium">
                       {r.is_featured && <IStar className="h-4 w-4 shrink-0 fill-amber-400 text-amber-500" aria-label={p.featured} />}
+                      {r.is_new && <Badge tone="blue">{p.isNew}</Badge>}
                       <span className="truncate">{name(r)}</span>
                     </p>
                     <p className="mt-0.5 truncate text-[0.82rem] text-muted">

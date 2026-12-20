@@ -4,6 +4,8 @@ import { isSupabaseConfigured } from "./supabase/env";
 import { publicClient } from "./supabase/public";
 import type { Category, GalleryPhoto, ProductWithImages, Promotion, Settings, Video } from "./types";
 
+export type ProductFull = ProductWithImages & { video: Video | null };
+
 // Public (visitor) reads. RLS guarantees only published / active rows come
 // back, so drafts can never leak even if a filter here were wrong.
 
@@ -14,9 +16,10 @@ const EMPTY_SETTINGS: Settings = {
   about_uz: "", about_ru: "", why_items: [], updated_at: "",
 };
 
-const PRODUCT_FIELDS =
-  "id,name_uz,name_ru,description_uz,description_ru,category_id,price,is_published,is_featured,created_at,updated_at," +
-  "product_images(id,product_id,path,thumb_path,width,height,sort_order)";
+const BASE_FIELDS =
+  "id,name_uz,name_ru,description_uz,description_ru,category_id,price,is_published,is_featured,is_new,show_on_home," +
+  "home_order,availability,video_id,created_at,updated_at";
+const IMAGE_FIELDS = "product_images(id,product_id,path,thumb_path,width,height,sort_order)";
 
 function fail(where: string, error: { message: string } | null) {
   if (error) throw new Error(`${where}: ${error.message}`);
@@ -38,47 +41,39 @@ export const getCategories = cache(async (): Promise<Category[]> => {
     .order("sort_order")
     .order("name_uz");
   fail("categories", error);
-  return data ?? [];
+  const rows = (data ?? []) as Category[];
+  const active = new Set(rows.map((c) => c.id));
+  return rows.filter((c) => !c.parent_id || active.has(c.parent_id));
 });
 
-/** Every published product with its images. The catalogue is a few hundred
- *  rows at most, so one query feeds instant client-side search and filters. */
+/** Every published product with only its main photo (lists never need
+ *  more). The catalogue is a few hundred rows, so one cached query feeds
+ *  the homepage sections and instant client-side search / filters. */
 export const getProducts = cache(async (): Promise<ProductWithImages[]> => {
   if (!isSupabaseConfigured) return [];
   const { data, error } = await publicClient()
     .from("products")
-    .select(PRODUCT_FIELDS)
+    .select(`${BASE_FIELDS},${IMAGE_FIELDS}`)
     .eq("is_published", true)
     .order("created_at", { ascending: false })
-    .limit(2000);
+    .order("sort_order", { referencedTable: "product_images" })
+    .limit(1, { referencedTable: "product_images" })
+    .limit(3000);
   fail("products", error);
   return (data ?? []) as unknown as ProductWithImages[];
 });
 
-export const getFeaturedProducts = cache(async (limit = 8): Promise<ProductWithImages[]> => {
-  if (!isSupabaseConfigured) return [];
-  const client = publicClient();
-  const { data, error } = await client
-    .from("products")
-    .select(PRODUCT_FIELDS)
-    .eq("is_published", true)
-    .order("is_featured", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  fail("featured", error);
-  return (data ?? []) as unknown as ProductWithImages[];
-});
-
-export const getProduct = cache(async (id: string): Promise<ProductWithImages | null> => {
-  if (!isSupabaseConfigured || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+/** One published product with every photo and its linked (published) video. */
+export const getProduct = cache(async (id: string): Promise<ProductFull | null> => {
+  if (!isSupabaseConfigured || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null;
   const { data, error } = await publicClient()
     .from("products")
-    .select(PRODUCT_FIELDS)
+    .select(`${BASE_FIELDS},${IMAGE_FIELDS},video:videos(*)`)
     .eq("id", id)
     .eq("is_published", true)
     .maybeSingle();
   fail("product", error);
-  return (data as unknown as ProductWithImages) ?? null;
+  return (data as unknown as ProductFull) ?? null;
 });
 
 export const getVideos = cache(async (): Promise<Video[]> => {

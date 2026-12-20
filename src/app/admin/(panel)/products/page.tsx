@@ -24,20 +24,22 @@ export default async function AdminProducts({ searchParams }: PageProps<"/admin/
 
   let query = sb
     .from("products")
-    .select("id,name_uz,name_ru,price,is_published,is_featured,category_id,updated_at,product_images(id,thumb_path,sort_order)", { count: "exact" });
+    .select("id,name_uz,name_ru,price,is_published,is_featured,is_new,category_id,updated_at,product_images(id,thumb_path,sort_order)", { count: "exact" });
   if (q) query = query.or(`name_uz.ilike.%${q}%,name_ru.ilike.%${q}%`);
+  const { data: categories } = await sb.from("categories").select("id,name_uz,name_ru,parent_id").order("sort_order");
   if (category === "none") query = query.is("category_id", null);
-  else if (/^[0-9a-f-]{36}$/.test(category)) query = query.eq("category_id", category);
+  else if (/^[0-9a-f-]{36}$/.test(category)) {
+    // A department includes its subcategories.
+    const ids = [category, ...(categories ?? []).filter((c) => c.parent_id === category).map((c) => c.id)];
+    query = query.in("category_id", ids);
+  }
   if (status === "published") query = query.eq("is_published", true);
   if (status === "draft") query = query.eq("is_published", false);
   const [col, asc] = SORTS[sort];
   query = query.order(col, { ascending: asc, nullsFirst: false }).order("id");
   const from = (page - 1) * PER_PAGE;
 
-  const [{ data, count, error }, { data: categories }] = await Promise.all([
-    query.range(from, from + PER_PAGE - 1),
-    sb.from("categories").select("id,name_uz,name_ru").order("sort_order"),
-  ]);
+  const { data, count, error } = await query.range(from, from + PER_PAGE - 1);
   if (error) throw new Error(error.message);
 
   return (

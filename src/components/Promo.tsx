@@ -25,7 +25,7 @@ export function Promo({ promo, count }: { promo: Promotion | undefined; count: n
   if (!promo) return null;
   const img = mediaUrl(promo.image_path) ?? "/images/shelf-cookware.jpg";
   const category = categories.find((c) => c.id === promo.category_id);
-  const href = category ? `/products?c=${category.slug}` : "/promotions";
+  const href = category ? `/products/${category.slug}` : "/promotions";
   const text = loc(promo, "text", locale);
 
   return (

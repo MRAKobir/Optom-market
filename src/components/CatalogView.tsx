@@ -1,25 +1,36 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
-import { loc, type ProductWithImages } from "@/lib/types";
+import { departments, loc, subcategories, type Category, type ProductWithImages } from "@/lib/types";
 import { Close, Search } from "./Icons";
 import { ProductCard } from "./ProductCard";
 import { useShop } from "./ShopProvider";
 
 const PAGE = 24;
+const SORTS = ["newest", "price_asc", "price_desc", "name"] as const;
+type Sort = (typeof SORTS)[number];
 
 // Case-, apostrophe- and script-tolerant matching ("o'g'il" = "oʻgʻil").
 const norm = (s: string) =>
   s.toLocaleLowerCase("ru").replace(/[ʻʼ‘’`´']/g, "'").replace(/ё/g, "е").replace(/\s+/g, " ").trim();
 
-export function CatalogView({ products }: { products: ProductWithImages[] }) {
+/**
+ * Search, filter and sort over the products the page already has. With a
+ * department, the chips are its subcategories; without one, they link to
+ * each department's own page.
+ */
+export function CatalogView({ products, department }: { products: ProductWithImages[]; department?: Category }) {
   const { t, locale, categories } = useShop();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const slug = params.get("c") ?? "all";
-  const active = categories.find((c) => c.slug === slug);
+  const subs = department ? subcategories(categories, department.id) : [];
+  const sub = subs.find((c) => c.slug === params.get("s"));
+  const subId = sub?.id;
+  const sortParam = params.get("sort") as Sort | null;
+  const sort: Sort = sortParam && SORTS.includes(sortParam) ? sortParam : "newest";
   const [query, setQuery] = useState(params.get("q") ?? "");
   const deferred = useDeferredValue(query);
   const [shown, setShown] = useState(PAGE);
@@ -30,6 +41,7 @@ export function CatalogView({ products }: { products: ProductWithImages[] }) {
     else next.delete(key);
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    setShown(PAGE);
   };
 
   const index = useMemo(
@@ -37,69 +49,97 @@ export function CatalogView({ products }: { products: ProductWithImages[] }) {
     [products],
   );
 
-  const list = useMemo(() => {
+  // Recomputed per render; the React Compiler memoizes it automatically.
+  const list = (() => {
     const q = norm(deferred);
-    return index
-      .filter(({ p, text }) => (!active || p.category_id === active.id) && (!q || q.split(" ").every((w) => text.includes(w))))
+    const rows = index
+      .filter(({ p, text }) => (!subId || p.category_id === subId) && (!q || q.split(" ").every((w) => text.includes(w))))
       .map(({ p }) => p);
-  }, [index, deferred, active]);
+    const name = (p: ProductWithImages) => loc(p, "name", locale);
+    // Products without a price go last when sorting by price.
+    const price = (p: ProductWithImages, dir: 1 | -1) => (p.price == null ? Infinity : dir * p.price);
+    if (sort === "price_asc") rows.sort((a, b) => price(a, 1) - price(b, 1));
+    if (sort === "price_desc") rows.sort((a, b) => price(a, -1) - price(b, -1));
+    if (sort === "name") rows.sort((a, b) => name(a).localeCompare(name(b), locale === "ru" ? "ru" : "uz"));
+    return rows;
+  })();
 
-  const tabs = [{ slug: "all", label: t.products.all }, ...categories.map((c) => ({ slug: c.slug, label: loc(c, "name", locale) }))];
+  const chip = (on: boolean) =>
+    `inline-flex h-10 shrink-0 items-center rounded-full px-4 text-[0.9rem] transition-colors duration-300 ${
+      on ? "bg-graphite text-white" : "bg-white text-graphite/75 hover:text-graphite"
+    }`;
 
   return (
     <>
       <div className="mt-10 flex flex-col gap-5">
-        <label className="relative block max-w-xl">
-          <span className="sr-only">{t.catalog.search}</span>
-          <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setShown(PAGE);
-            }}
-            onBlur={() => setParam("q", query.trim() || null)}
-            placeholder={t.catalog.search}
-            className="h-13 w-full rounded-full border border-line bg-white pr-12 pl-12 text-[1rem] outline-none transition-colors focus:border-graphite [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setParam("q", null);
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <label className="relative block flex-1 sm:max-w-xl">
+            <span className="sr-only">{t.catalog.search}</span>
+            <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setShown(PAGE);
               }}
-              aria-label={t.catalog.clear}
-              className="absolute top-1/2 right-3 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-stone hover:text-graphite"
+              onBlur={() => setParam("q", query.trim() || null)}
+              placeholder={t.catalog.search}
+              className="h-13 w-full rounded-full border border-line bg-white pr-12 pl-12 text-[1rem] outline-none transition-colors focus:border-graphite [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setParam("q", null);
+                }}
+                aria-label={t.catalog.clear}
+                className="absolute top-1/2 right-3 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-stone hover:text-graphite"
+              >
+                <Close className="h-4 w-4" />
+              </button>
+            )}
+          </label>
+          <label className="flex items-center gap-2 sm:ml-auto">
+            <span className="text-[0.88rem] text-muted">{t.catalog.sort}</span>
+            <select
+              value={sort}
+              onChange={(e) => setParam("sort", e.target.value === "newest" ? null : e.target.value)}
+              className="h-11 rounded-full border border-line bg-white px-4 text-[0.92rem] outline-none focus:border-graphite"
             >
-              <Close className="h-4 w-4" />
-            </button>
-          )}
-        </label>
+              <option value="newest">{t.catalog.sortNewest}</option>
+              <option value="price_asc">{t.catalog.sortPriceAsc}</option>
+              <option value="price_desc">{t.catalog.sortPriceDesc}</option>
+              <option value="name">{t.catalog.sortName}</option>
+            </select>
+          </label>
+        </div>
 
         <div className="-mx-5 overflow-x-auto px-5 no-scrollbar sm:mx-0 sm:px-0">
-          <div role="group" aria-label={t.catalog.filter} className="flex w-max gap-2 sm:w-full sm:flex-wrap">
-            {tabs.map((tab) => {
-              const on = tab.slug === (active ? active.slug : "all");
-              return (
-                <button
-                  key={tab.slug}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    setParam("c", tab.slug === "all" ? null : tab.slug);
-                    setShown(PAGE);
-                  }}
-                  className={`h-10 shrink-0 rounded-full px-4 text-[0.9rem] transition-colors duration-300 ${
-                    on ? "bg-graphite text-white" : "bg-white text-graphite/75 hover:text-graphite"
-                  }`}
-                >
-                  {tab.label}
+          {department ? (
+            subs.length > 0 && (
+              <div role="group" aria-label={t.catalog.sub} className="flex w-max gap-2 sm:w-full sm:flex-wrap">
+                <button type="button" aria-pressed={!sub} onClick={() => setParam("s", null)} className={chip(!sub)}>
+                  {t.catalog.allIn}
                 </button>
-              );
-            })}
-          </div>
+                {subs.map((c) => (
+                  <button key={c.id} type="button" aria-pressed={sub?.id === c.id} onClick={() => setParam("s", c.slug)} className={chip(sub?.id === c.id)}>
+                    {loc(c, "name", locale)}
+                  </button>
+                ))}
+              </div>
+            )
+          ) : (
+            <nav aria-label={t.catalog.filter} className="flex w-max gap-2 sm:w-full sm:flex-wrap">
+              <span className={chip(true)} aria-current="page">{t.products.all}</span>
+              {departments(categories).map((c) => (
+                <Link key={c.id} href={`/products/${c.slug}`} className={chip(false)}>
+                  {loc(c, "name", locale)}
+                </Link>
+              ))}
+            </nav>
+          )}
         </div>
         <p className="text-[0.88rem] text-muted" aria-live="polite">{t.catalog.results(list.length)}</p>
       </div>
@@ -129,5 +169,14 @@ export function CatalogView({ products }: { products: ProductWithImages[] }) {
         </div>
       )}
     </>
+  );
+}
+
+export function CatalogBack() {
+  const { t } = useShop();
+  return (
+    <Link href="/products" className="mb-6 inline-flex items-center gap-1.5 text-[0.9rem] text-muted transition-colors hover:text-graphite">
+      ← {t.catalog.allDepartments}
+    </Link>
   );
 }

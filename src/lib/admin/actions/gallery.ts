@@ -1,7 +1,7 @@
 "use server";
 
 import { isSafePath } from "@/lib/media";
-import { ActionError, asAdmin, bool, check, moveRow, removeFiles, text, uuid } from "../server";
+import { ActionError, asAdmin, bool, check, moveRow, removeFiles, text, uuid, one } from "../server";
 
 type NewPhoto = { path: string; thumb_path: string; width: number; height: number };
 
@@ -45,8 +45,7 @@ export async function moveGalleryPhoto(id: string, dir: -1 | 1) {
 
 export async function deleteGalleryPhoto(id: string) {
   return asAdmin(async (sb) => {
-    const { data, error } = await sb.from("gallery_photos").delete().eq("id", uuid(id)).select("path,thumb_path").single();
-    check(error);
+    const data = one(await sb.from("gallery_photos").delete().eq("id", uuid(id)).select("path,thumb_path").single());
     // If this photo was the homepage image, the homepage falls back to the default.
     check((await sb.from("website_settings").update({ hero_image_path: null }).eq("id", 1).eq("hero_image_path", data.path)).error);
     await removeFiles(sb, [data.path, data.thumb_path]);
@@ -57,8 +56,7 @@ export async function deleteGalleryPhoto(id: string) {
 /** Uses a gallery photo as the homepage image (the file is shared, not copied). */
 export async function setHeroFromGallery(id: string) {
   return asAdmin(async (sb) => {
-    const { data, error } = await sb.from("gallery_photos").select("path").eq("id", uuid(id)).single();
-    check(error);
+    const data = one(await sb.from("gallery_photos").select("path").eq("id", uuid(id)).single());
     const { data: s } = await sb.from("website_settings").select("hero_image_path").eq("id", 1).single();
     check((await sb.from("website_settings").update({ hero_image_path: data.path }).eq("id", 1)).error);
     // Remove the previous hero file only if it was a standalone upload.

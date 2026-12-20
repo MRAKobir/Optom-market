@@ -7,7 +7,7 @@ import { StarMark } from "@/components/Logo";
 import { logout, setAdminLanguage } from "@/lib/admin/actions/session";
 import { adminLocales } from "@/lib/admin/i18n";
 import { useAdmin } from "./AdminProvider";
-import { IBox, IClose, ICog, IExternal, IGrid, IHome, IImage, ILogout, IMenu, ITag, IVideo } from "./icons";
+import { IBox, IClose, ICog, IExternal, IGrid, IHome, IImage, ILogout, IMenu, IStar, ITag, IVideo } from "./icons";
 import { cx } from "./ui";
 
 export function AdminShell({ email, businessName, children }: { email: string; businessName: string; children: ReactNode }) {
@@ -26,6 +26,7 @@ export function AdminShell({ email, businessName, children }: { email: string; b
     { href: "/admin", label: t.nav.dashboard, Icon: IHome, exact: true },
     { href: "/admin/products", label: t.nav.products, Icon: IBox },
     { href: "/admin/categories", label: t.nav.categories, Icon: IGrid },
+    { href: "/admin/homepage", label: t.nav.homepage, Icon: IStar },
     { href: "/admin/gallery", label: t.nav.gallery, Icon: IImage },
     { href: "/admin/videos", label: t.nav.videos, Icon: IVideo },
     { href: "/admin/promotions", label: t.nav.promotions, Icon: ITag },

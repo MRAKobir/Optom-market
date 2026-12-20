@@ -4,14 +4,24 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatPrice } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
-import { loc, type ProductWithImages } from "@/lib/types";
+import { departmentOf, loc, type ProductWithImages, type Video } from "@/lib/types";
 import { ArrowUpRight, ChevronLeft } from "./Icons";
-import { Lightbox } from "./Media";
+import { Lightbox, VideoCard } from "./Media";
 import { Photo } from "./Photo";
-import { ProductCard } from "./ProductCard";
+import { Availability, ProductCard } from "./ProductCard";
 import { useContacts, useShop } from "./ShopProvider";
 
-export function ProductDetail({ product, related = [], preview }: { product: ProductWithImages; related?: ProductWithImages[]; preview?: boolean }) {
+export function ProductDetail({
+  product,
+  related = [],
+  preview,
+  video,
+}: {
+  product: ProductWithImages;
+  related?: ProductWithImages[];
+  preview?: boolean;
+  video?: Video | null;
+}) {
   const { t, locale, categories } = useShop();
   const { rows } = useContacts();
   const images = [...product.product_images].sort((a, b) => a.sort_order - b.sort_order);
@@ -19,15 +29,16 @@ export function ProductDetail({ product, related = [], preview }: { product: Pro
   const [zoom, setZoom] = useState<number | null>(null);
   const name = loc(product, "name", locale);
   const description = loc(product, "description", locale);
-  const category = categories.find((c) => c.id === product.category_id);
+  const sub = categories.find((c) => c.id === product.category_id && c.parent_id);
+  const category = departmentOf(categories, product.category_id);
   const img = images[current];
   const actions = rows.filter((r) => r.href && r.key !== "location");
 
   return (
     <div className="mx-auto max-w-[1400px] px-5 pt-[104px] pb-24 sm:px-8 sm:pt-[120px] sm:pb-32 lg:px-12">
       {!preview && (
-        <Link href="/products" className="inline-flex items-center gap-1.5 text-[0.9rem] text-muted transition-colors hover:text-graphite">
-          <ChevronLeft className="h-4 w-4" /> {t.product.back}
+        <Link href={category ? `/products/${category.slug}` : "/products"} className="inline-flex items-center gap-1.5 text-[0.9rem] text-muted transition-colors hover:text-graphite">
+          <ChevronLeft className="h-4 w-4" /> {category ? loc(category, "name", locale) : t.product.back}
         </Link>
       )}
       <div className="mt-6 grid gap-10 lg:grid-cols-12 lg:gap-12">
@@ -69,15 +80,25 @@ export function ProductDetail({ product, related = [], preview }: { product: Pro
 
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
-            {category && (
-              <Link href={`/products?c=${category.slug}`} className="inline-flex rounded-full bg-cobalt-mist px-3 py-1 text-[0.82rem] font-medium text-cobalt">
-                {loc(category, "name", locale)}
-              </Link>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {category && (
+                <Link href={`/products/${category.slug}`} className="inline-flex rounded-full bg-cobalt-mist px-3 py-1 text-[0.82rem] font-medium text-cobalt">
+                  {loc(category, "name", locale)}
+                </Link>
+              )}
+              {sub && category && (
+                <Link href={`/products/${category.slug}?s=${sub.slug}`} className="inline-flex rounded-full bg-white px-3 py-1 text-[0.82rem] text-graphite/80">
+                  {loc(sub, "name", locale)}
+                </Link>
+              )}
+              {product.is_new && <span className="rounded-full bg-cobalt px-3 py-1 text-[0.78rem] font-semibold text-white uppercase">{t.products.badgeNew}</span>}
+              {product.is_featured && <span className="rounded-full bg-white px-3 py-1 text-[0.78rem] font-semibold">{t.products.badgeFeatured}</span>}
+            </div>
             <h1 className="mt-4 font-display text-[clamp(1.8rem,3.6vw,3rem)] leading-[1.06] font-light tracking-[-0.045em] text-balance">{name}</h1>
             <p className="mt-5 text-[1.5rem] font-semibold tracking-[-0.02em] tabular-nums">
               {product.price != null ? formatPrice(product.price, locale) : <span className="text-[1.05rem] font-medium text-cobalt">{t.products.priceOnRequest}</span>}
             </p>
+            <Availability value={product.availability} className="mt-3 text-[0.92rem]" />
             {description && (
               <div className="mt-8 border-t border-line pt-6">
                 <h2 className="text-[0.85rem] text-muted">{t.product.description}</h2>
@@ -112,6 +133,13 @@ export function ProductDetail({ product, related = [], preview }: { product: Pro
           </div>
         </div>
       </div>
+
+      {video && (video.video_path || video.external_url) && (
+        <section className="mt-20 max-w-[900px]" aria-label={t.product.video}>
+          <h2 className="mb-5 font-display text-[clamp(1.4rem,2.6vw,2rem)] font-light tracking-[-0.04em]">{t.product.video}</h2>
+          <VideoCard video={video} />
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-24" aria-labelledby="related-title">

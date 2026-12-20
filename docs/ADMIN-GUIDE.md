@@ -1,0 +1,112 @@
+# Admin guide for the shop owner
+
+Open `https://<your-site>/admin` and sign in with your email and password.
+The panel works on a phone and a computer, in Uzbek or Russian (UZ / RU
+switch at the bottom of the menu). **Chiqish** signs you out.
+
+Everything you change appears on the website within a few seconds.
+
+## Menu
+
+| Menu item | What it is for |
+| --- | --- |
+| **Bosh panel** | Overview: counts, latest products, storage meter, quick actions |
+| **Mahsulotlar** | Add, edit, hide, copy and delete products |
+| **Bo'limlar** | Departments and their subcategories |
+| **Bosh sahifa** | Which products appear on the homepage and in what order |
+| **Do'kon suratlari** | Real photos of the shop (gallery), and the homepage main photo |
+| **Videolar** | Shop and product videos |
+| **Aksiyalar** | Promotion banners with start and end dates |
+| **Sayt sozlamalari** | Phone, Telegram, Instagram, address, map link, hours, texts, logo |
+
+## Add a product
+
+1. **Mahsulotlar → Yangi mahsulot**.
+2. Fill in the name in Uzbek and Russian. Choose the department or
+   subcategory (**Bo'lim yoki turkum**).
+3. Optional: description, price, availability, video. Only write what is true.
+   With no price, the website shows "Narxini so'rang" (ask for price).
+4. Press **Saqlash va suratlar qo'shish**. The product is saved and the photo
+   area opens.
+5. Add photos: drag them in or tap to choose several at once. They are
+   resized and compressed automatically without stretching.
+6. Turn on **E'lon qilingan** when it is ready to be seen, and press **Saqlash**.
+
+Switches under **Saytda ko'rinishi**:
+
+- **E'lon qilingan** — visible on the website. Off = draft, only you see it.
+- **Yangi kelgan** — shows in "New arrivals" with a "New" badge.
+- **Tavsiya etilgan** — shows in "Featured products" with a badge.
+- **Bo'lim qatorida bosh sahifada** — shows in its department's row on the homepage (up to 5).
+
+**Mavjudligi** (availability) is set by hand: *Mavjud* (available),
+*Tugagan* (out of stock) or *Ko'rsatilmasin* (show no label). There is no
+stock counting.
+
+Other buttons on a product page: **Ko'rib chiqish** (see it exactly as on the
+website, even as a draft), **Nusxa olish** (copy as a new draft, with photos),
+**O'chirish** (delete forever, photos included).
+
+## Photos
+
+- The **first photo is the main photo** (shown on cards). Use **Asosiy qilish**
+  on another photo to make it the main one, or the arrows to change the order.
+- The swap icon replaces a photo with a new file; the bin icon deletes it.
+- Only upload real photos of your goods.
+
+## Departments and subcategories
+
+**Bo'limlar** lists the nine departments. You can rename them, change the
+order with the arrows, add a photo, or turn one off (**Nofaol** hides it from
+the website).
+
+**Turkum qo'shish** adds a subcategory inside a department (for example
+"Erkaklar aksessuarlari" inside "Erkaklar uchun mahsulotlar"). Subcategories
+appear as filters on the department page.
+
+Deleting a department never deletes products: you choose where its products
+move first. A department that still has subcategories cannot be deleted until
+those are deleted or moved.
+
+## Homepage
+
+**Bosh sahifa** controls the product rows on the homepage:
+
+- **Yangi kelgan mahsulotlar** — products marked "Yangi kelgan" (up to 8).
+- **Bo'limlar qatorlari** — one row per department (up to 5 products). If you
+  pick none, the 4 newest products of that department appear automatically.
+  A department with no products is not shown.
+- **Tavsiya etilgan mahsulotlar** — up to 8.
+
+Add with **Mahsulot qo'shish**, reorder with the arrows, remove with
+**Olib tashlash** (this only removes it from the row, not from the site).
+
+The title, text and main photo at the top of the homepage are in
+**Sayt sozlamalari**; the main photo can also be chosen in **Do'kon suratlari**.
+
+## Videos
+
+1. **Videolar → Yangi video**. Enter the title in both languages.
+2. Upload an MP4 or WebM file (up to 50 MB; a progress bar shows the upload),
+   and optionally a poster image (the picture shown before playing).
+3. Turn on publishing and save. Videos never start by themselves with sound —
+   the visitor presses play.
+
+To show a video on a product's page, open the product and choose it under
+**Mahsulot videosi**.
+
+Phone videos are large. Keep clips short (15–30 seconds). A 1-minute video is
+often over 50 MB and will be refused.
+
+## Promotions
+
+**Aksiyalar → add**: title, text, optional image and dates. The list shows
+whether each one is a draft, scheduled, live or expired.
+
+## Storage
+
+The dashboard shows how much space photos and videos use. The free plan has
+**1 GB in total**, and each file can be up to **50 MB**. A yellow banner
+appears at 80%, a red one at 95%. When it is full, new uploads are refused but
+everything on the site keeps working. Delete unneeded files, or ask your
+developer to upgrade the plan. Deleting a file frees space immediately.

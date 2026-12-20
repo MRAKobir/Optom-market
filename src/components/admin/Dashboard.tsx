@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { mediaUrl } from "@/lib/media";
+import type { Usage } from "@/lib/admin/usage";
 import { useAdmin } from "./AdminProvider";
-import { IBox, ICheck, ICog, IGrid, IImage, IPlus, IVideo } from "./icons";
+import { StorageMeter } from "./StorageMeter";
+import { IBox, ICheck, ICog, IGrid, IHome, IImage, IPlus, IVideo } from "./icons";
 import { Badge, Card, PageHeader, cx } from "./ui";
 
 type Recent = {
@@ -20,10 +22,12 @@ export function Dashboard({
   stats,
   recent,
   checklist,
+  usage,
 }: {
   stats: Record<"products" | "published" | "drafts" | "categories" | "photos" | "videos", number>;
   recent: Recent[];
   checklist: Record<"contacts" | "hours" | "about" | "hero" | "products", boolean>;
+  usage: Usage | null;
 }) {
   const { t, locale } = useAdmin();
   const d = t.dashboard;
@@ -40,6 +44,7 @@ export function Dashboard({
     { label: d.manageProducts, href: "/admin/products", Icon: IBox },
     { label: d.uploadMedia, href: "/admin/gallery", Icon: IImage },
     { label: d.manageCategories, href: "/admin/categories", Icon: IGrid },
+    { label: t.nav.homepage, href: "/admin/homepage", Icon: IHome },
     { label: d.manageVideos, href: "/admin/videos", Icon: IVideo },
     { label: d.editSite, href: "/admin/settings", Icon: ICog },
   ];
@@ -50,7 +55,7 @@ export function Dashboard({
     { label: d.checkHero, done: checklist.hero, href: "/admin/settings#homepage" },
     { label: d.checkProducts, done: checklist.products, href: "/admin/products" },
   ];
-  const fmt = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "uz-Latn-UZ", { day: "numeric", month: "short", year: "numeric" });
+  const fmt = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "uz-Latn-UZ", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tashkent" });
 
   return (
     <>
@@ -110,6 +115,10 @@ export function Dashboard({
             <p className="text-muted">{d.noRecent}</p>
           )}
         </Card>
+      </div>
+
+      <div id="storage" className="mt-6 scroll-mt-24">
+        <StorageMeter usage={usage} />
       </div>
 
       <Card title={d.checklist} className="mt-6">

@@ -1,9 +1,11 @@
 "use client";
 
+import { departments } from "@/lib/types";
 import { useShop } from "./ShopProvider";
 
 export function Intro({ productCount, photoCount }: { productCount: number; photoCount: number }) {
-  const { t, categories } = useShop();
+  const { t, categories: allCategories } = useShop();
+  const categories = departments(allCategories);
   // Live counts from the database: these are facts, not marketing claims.
   const facts = [
     { k: categories.length, v: t.intro.categories },

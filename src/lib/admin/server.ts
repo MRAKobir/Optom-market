@@ -35,11 +35,19 @@ export async function asAdmin<T extends object>(fn: (sb: SupabaseClient) => Prom
 export function check(error: { code?: string; message: string } | null) {
   if (!error) return;
   if (error.code === "23505") throw new ActionError("slugTaken");
+  if (error.code === "23514" && /subcategor/.test(error.message)) throw new ActionError("parent");
   if (error.code === "23503") throw new ActionError("inUse");
   if (error.code === "23514" || error.code === "22P02" || error.code === "22007") throw new ActionError("invalid");
   if (error.code === "42501") throw new ActionError("unauthorized");
   if (error.code === "PGRST116") throw new ActionError("notFound");
   throw new Error(error.message);
+}
+
+/** Returns the row of a `.single()` query, or throws a mapped error. */
+export function one<T>(res: { data: T; error: { code?: string; message: string } | null }): NonNullable<T> {
+  check(res.error);
+  if (res.data == null) throw new ActionError("notFound");
+  return res.data;
 }
 
 // ───────── input sanitising ─────────
@@ -117,9 +125,9 @@ export async function writeOrder(sb: SupabaseClient, table: string, ids: string[
 }
 
 /** Moves one row up or down within its table's ordering. */
-export async function moveRow(sb: SupabaseClient, table: string, id: string, dir: -1 | 1, scope?: { column: string; value: string }) {
+export async function moveRow(sb: SupabaseClient, table: string, id: string, dir: -1 | 1, scope?: { column: string; value: string | null }) {
   let query = sb.from(table).select("id").order("sort_order").order("created_at");
-  if (scope) query = query.eq(scope.column, scope.value);
+  if (scope) query = scope.value === null ? query.is(scope.column, null) : query.eq(scope.column, scope.value);
   const { data, error } = await query;
   check(error);
   const ids = (data ?? []).map((r: { id: string }) => r.id);

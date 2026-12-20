@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { formatPrice } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
-import { loc, mainImage, type ProductWithImages } from "@/lib/types";
+import { departmentOf, loc, mainImage, type ProductWithImages } from "@/lib/types";
 import { Photo } from "./Photo";
 import { useShop } from "./ShopProvider";
 
 export function ProductCard({ product, priority }: { product: ProductWithImages; priority?: boolean }) {
   const { t, locale, categories } = useShop();
   const img = mainImage(product);
-  const category = categories.find((c) => c.id === product.category_id);
+  const category = categories.find((c) => c.id === product.category_id) ?? departmentOf(categories, product.category_id);
   const name = loc(product, "name", locale);
 
   return (
@@ -30,6 +30,12 @@ export function ProductCard({ product, priority }: { product: ProductWithImages;
             {t.products.noPhoto}
           </div>
         )}
+        {(product.is_new || product.is_featured) && (
+          <div className="pointer-events-none absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 sm:top-3 sm:left-3">
+            {product.is_new && <span className="rounded-full bg-cobalt px-2.5 py-1 text-[0.72rem] font-semibold tracking-wide text-white uppercase">{t.products.badgeNew}</span>}
+            {product.is_featured && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[0.72rem] font-semibold text-graphite shadow-sm backdrop-blur">{t.products.badgeFeatured}</span>}
+          </div>
+        )}
       </div>
       <div className="flex flex-1 flex-col pt-4">
         {category && <p className="text-[0.78rem] text-muted">{loc(category, "name", locale)}</p>}
@@ -45,7 +51,20 @@ export function ProductCard({ product, priority }: { product: ProductWithImages;
             <span className="text-[0.88rem] font-medium text-cobalt">{t.products.priceOnRequest}</span>
           )}
         </p>
+        <Availability value={product.availability} />
       </div>
     </article>
+  );
+}
+
+export function Availability({ value, className = "mt-1.5" }: { value: ProductWithImages["availability"]; className?: string }) {
+  const { t } = useShop();
+  if (value === "hidden" || !value) return null;
+  const on = value === "available";
+  return (
+    <p className={`flex items-center gap-1.5 text-[0.8rem] ${on ? "text-emerald-700" : "text-muted"} ${className}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${on ? "bg-emerald-600" : "bg-stone-deep"}`} aria-hidden="true" />
+      {on ? t.products.available : t.products.out_of_stock}
+    </p>
   );
 }

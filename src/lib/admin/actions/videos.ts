@@ -1,7 +1,7 @@
 "use server";
 
 import { isSafePath } from "@/lib/media";
-import { ActionError, asAdmin, bool, check, moveRow, removeFiles, text, uuid } from "../server";
+import { ActionError, asAdmin, bool, check, moveRow, removeFiles, text, uuid, one } from "../server";
 
 export type VideoInput = {
   title_uz: string;
@@ -43,8 +43,7 @@ export async function saveVideo(id: string | null, input: VideoInput) {
     if (row.external_url && !row.video_path) row.mime_type = /\.webm(\?|$)/i.test(row.external_url) ? "video/webm" : "video/mp4";
 
     if (id) {
-      const { data: old, error: e0 } = await sb.from("videos").select("video_path,poster_path").eq("id", uuid(id)).single();
-      check(e0);
+      const old = one(await sb.from("videos").select("video_path,poster_path").eq("id", uuid(id)).single());
       check((await sb.from("videos").update(row).eq("id", id)).error);
       await removeFiles(sb, [
         old.video_path !== row.video_path ? old.video_path : null,
@@ -53,8 +52,7 @@ export async function saveVideo(id: string | null, input: VideoInput) {
       return { id };
     }
     const { data: last } = await sb.from("videos").select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
-    const { data, error } = await sb.from("videos").insert({ ...row, sort_order: (last?.sort_order ?? 0) + 10 }).select("id").single();
-    check(error);
+    const data = one(await sb.from("videos").insert({ ...row, sort_order: (last?.sort_order ?? 0) + 10 }).select("id").single());
     return { id: data.id as string };
   });
 }
@@ -75,8 +73,7 @@ export async function moveVideo(id: string, dir: -1 | 1) {
 
 export async function deleteVideo(id: string) {
   return asAdmin(async (sb) => {
-    const { data, error } = await sb.from("videos").delete().eq("id", uuid(id)).select("video_path,poster_path").single();
-    check(error);
+    const data = one(await sb.from("videos").delete().eq("id", uuid(id)).select("video_path,poster_path").single());
     await removeFiles(sb, [data.video_path, data.poster_path]);
     return {};
   });

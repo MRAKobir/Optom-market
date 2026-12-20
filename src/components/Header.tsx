@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { mediaUrl } from "@/lib/media";
-import { loc } from "@/lib/types";
+import { departments, loc } from "@/lib/types";
 import { Close, Menu } from "./Icons";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { Logo } from "./Logo";
@@ -22,7 +22,8 @@ export function usePages() {
 }
 
 export function Header() {
-  const { t, settings, categories, locale } = useShop();
+  const { t, settings, categories: allCategories, locale } = useShop();
+  const categories = departments(allCategories);
   const pages = usePages();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
@@ -76,8 +77,9 @@ export function Header() {
             <ul className="flex items-center gap-1">
               {pages.map((p) => {
                 const active = pathname === p.href || pathname.startsWith(p.href + "/");
+                const menu = p.href === "/products" && categories.length > 0;
                 return (
-                  <li key={p.href}>
+                  <li key={p.href} className={menu ? "group/menu relative" : undefined}>
                     <Link
                       href={p.href}
                       aria-current={active ? "page" : undefined}
@@ -92,6 +94,24 @@ export function Header() {
                         }`}
                       />
                     </Link>
+                    {menu && (
+                      <div className="invisible absolute top-full left-1/2 w-[min(640px,80vw)] -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-all duration-300 ease-out-soft group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100">
+                        <div className="rounded-[20px] border border-line/80 bg-white p-3 shadow-[0_24px_60px_-24px_rgba(20,24,31,0.25)]">
+                          <ul className="grid grid-cols-2 gap-1">
+                            {categories.map((c) => (
+                              <li key={c.id}>
+                                <Link href={`/products/${c.slug}`} className="block rounded-[12px] px-4 py-3 text-[0.92rem] transition-colors hover:bg-paper">
+                                  {loc(c, "name", locale)}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                          <Link href="/products" className="mt-2 flex items-center justify-between rounded-[12px] bg-cobalt-mist px-4 py-3 text-[0.9rem] font-medium text-cobalt">
+                            {t.catalog.allDepartments} <span aria-hidden="true">→</span>
+                          </Link>
+                        </div>
+                      </div>
+                    )}
                   </li>
                 );
               })}
@@ -169,7 +189,7 @@ export function Header() {
               {categories.map((c) => (
                 <li key={c.id}>
                   <Link
-                    href={`/products?c=${c.slug}`}
+                    href={`/products/${c.slug}`}
                     onClick={() => setOpen(false)}
                     className="inline-flex h-10 items-center rounded-full bg-white px-4 text-[0.9rem]"
                   >

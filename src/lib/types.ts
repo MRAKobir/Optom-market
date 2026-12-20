@@ -6,6 +6,7 @@ export type Category = {
   name_uz: string;
   name_ru: string;
   image_path: string | null;
+  parent_id: string | null;
   sort_order: number;
   is_active: boolean;
   created_at: string;
@@ -32,9 +33,17 @@ export type Product = {
   price: number | null;
   is_published: boolean;
   is_featured: boolean;
+  is_new: boolean;
+  show_on_home: boolean;
+  home_order: number;
+  availability: Availability;
+  video_id: string | null;
   created_at: string;
   updated_at: string;
 };
+
+export const AVAILABILITY = ["available", "out_of_stock", "hidden"] as const;
+export type Availability = (typeof AVAILABILITY)[number];
 
 export type ProductWithImages = Product & { product_images: ProductImage[] };
 
@@ -122,4 +131,26 @@ export function loc<T extends object>(row: T, field: string, locale: Locale): st
 
 export function mainImage(p: ProductWithImages): ProductImage | undefined {
   return [...p.product_images].sort((a, b) => a.sort_order - b.sort_order)[0];
+}
+
+/** Top-level departments in display order. */
+export function departments(all: Category[]) {
+  return all.filter((c) => !c.parent_id);
+}
+
+/** Subcategories of a department, in display order. */
+export function subcategories(all: Category[], parentId: string) {
+  return all.filter((c) => c.parent_id === parentId);
+}
+
+/** The department a category belongs to (itself when it is a department). */
+export function departmentOf(all: Category[], id: string | null) {
+  const c = all.find((x) => x.id === id);
+  if (!c) return undefined;
+  return c.parent_id ? all.find((x) => x.id === c.parent_id) : c;
+}
+
+/** Ids of a department and all of its subcategories. */
+export function categoryTree(all: Category[], id: string) {
+  return [id, ...subcategories(all, id).map((c) => c.id)];
 }

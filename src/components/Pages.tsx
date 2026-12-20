@@ -70,7 +70,7 @@ export function PromotionsView({ promotions }: { promotions: Promotion[] }) {
                   <h2 className="mt-5 font-display text-[clamp(1.5rem,2.6vw,2.2rem)] leading-[1.08] font-light tracking-[-0.045em]">{loc(p, "title", locale)}</h2>
                   {text && <p className="mt-3 leading-relaxed whitespace-pre-line text-muted">{text}</p>}
                   {category && (
-                    <Link href={`/products?c=${category.slug}`} className="mt-auto inline-flex w-fit items-center gap-2 pt-6 font-medium text-cobalt">
+                    <Link href={`/products/${category.slug}`} className="mt-auto inline-flex w-fit items-center gap-2 pt-6 font-medium text-cobalt">
                       {loc(category, "name", locale)} <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   )}

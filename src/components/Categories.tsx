@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { mediaUrl } from "@/lib/media";
-import { loc } from "@/lib/types";
+import { departments, loc } from "@/lib/types";
 import { StarMark } from "./Logo";
 import { ArrowUpRight } from "./Icons";
 import { Photo } from "./Photo";
@@ -16,7 +16,8 @@ const restCols: Record<number, string> = {
 
 /** Two feature departments on top, the rest in one even row below. */
 export function Categories({ covers, counts }: { covers: Record<string, string>; counts: Record<string, number> }) {
-  const { t, categories, locale } = useShop();
+  const { t, categories: all, locale } = useShop();
+  const categories = departments(all);
   if (!categories.length) return null;
   const top = categories.slice(0, 2);
   const rest = categories.slice(2);
@@ -27,7 +28,7 @@ export function Categories({ covers, counts }: { covers: Record<string, string>;
     const name = loc(c, "name", locale);
     const n = counts[c.id] ?? 0;
     return (
-      <Link href={`/products?c=${c.slug}`} className="group flex h-full w-full flex-col" aria-label={`${name} — ${t.catSection.view}`}>
+      <Link href={`/products/${c.slug}`} className="group flex h-full w-full flex-col" aria-label={`${name} — ${t.catSection.view}`}>
         <div className={`relative w-full overflow-hidden rounded-[18px] ${big ? "aspect-[4/3] lg:aspect-[7/5]" : "aspect-[4/5]"}`}>
           {src ? (
             <Photo

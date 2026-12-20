@@ -1,10 +1,11 @@
 import { Dashboard } from "@/components/admin/Dashboard";
 import { requireAdmin } from "@/lib/admin/auth";
+import { getUsage } from "@/lib/admin/usage";
 
 export default async function AdminHome() {
   const { sb } = await requireAdmin();
   const head = { count: "exact", head: true } as const;
-  const [products, published, categories, images, gallery, videos, recent, settings] = await Promise.all([
+  const [products, published, categories, images, gallery, videos, recent, settings, usage] = await Promise.all([
     sb.from("products").select("id", head),
     sb.from("products").select("id", head).eq("is_published", true),
     sb.from("categories").select("id", head),
@@ -17,6 +18,7 @@ export default async function AdminHome() {
       .order("created_at", { ascending: false })
       .limit(6),
     sb.from("website_settings").select("*").eq("id", 1).single(),
+    getUsage(sb),
   ]);
   const s = settings.data;
   return (
@@ -30,6 +32,7 @@ export default async function AdminHome() {
         videos: videos.count ?? 0,
       }}
       recent={recent.data ?? []}
+      usage={usage}
       checklist={{
         contacts: !!(s?.phone || s?.telegram_url) && !!(s?.address_uz || s?.address_ru || s?.maps_url),
         hours: !!(s?.hours_uz || s?.hours_ru),
