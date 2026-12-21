@@ -22,7 +22,7 @@ export function ContactList() {
             </span>
             <span className="min-w-0">
               <span className="block text-[0.85rem] text-muted">{label}</span>
-              <span className="mt-1 block truncate font-display text-[1.15rem] font-light tracking-[-0.04em] sm:text-[1.9rem] lg:text-[2.4rem]">{value}</span>
+              <span className="mt-1 block font-display text-[1.05rem] leading-snug font-light tracking-[-0.03em] break-words sm:text-[1.25rem] lg:text-[1.45rem]">{value}</span>
             </span>
             {href && (
               <span className="inline-flex items-center gap-2 text-[0.9rem] font-medium">

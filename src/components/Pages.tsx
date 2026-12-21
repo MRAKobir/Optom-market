@@ -67,7 +67,7 @@ export function PromotionsView({ promotions }: { promotions: Promotion[] }) {
                     <span className="rounded-full bg-cobalt px-2.5 py-1 font-medium text-white">{t.promo.eyebrow}</span>
                     <PromoDates promo={p} className="inline-flex items-center gap-1.5 text-muted" />
                   </p>
-                  <h2 className="mt-5 font-display text-[clamp(1.5rem,2.6vw,2.2rem)] leading-[1.08] font-light tracking-[-0.045em]">{loc(p, "title", locale)}</h2>
+                  <h2 className="mt-5 font-display text-[clamp(1.35rem,2.2vw,1.8rem)] leading-[1.08] font-light tracking-[-0.045em]">{loc(p, "title", locale)}</h2>
                   {text && <p className="mt-3 leading-relaxed whitespace-pre-line text-muted">{text}</p>}
                   {category && (
                     <Link href={`/products/${category.slug}`} className="mt-auto inline-flex w-fit items-center gap-2 pt-6 font-medium text-cobalt">
@@ -94,7 +94,7 @@ export function GalleryView({ photos, videos }: { photos: GalleryPhoto[]; videos
       {!photos.length && !videos.length && <p className="mt-12 rounded-[18px] border border-dashed border-line p-8 text-muted">{t.media.empty}</p>}
       {videos.length > 0 && (
         <section className="mt-14" aria-labelledby="videos-title">
-          <h2 id="videos-title" className="font-display text-[1.6rem] font-light tracking-[-0.04em]">{t.media.videos}</h2>
+          <h2 id="videos-title" className="font-display text-[1.4rem] font-light tracking-[-0.04em]">{t.media.videos}</h2>
           <ul className="mt-6 grid gap-8 md:grid-cols-2">
             {videos.map((v) => <li key={v.id}><VideoCard video={v} /></li>)}
           </ul>
@@ -102,7 +102,7 @@ export function GalleryView({ photos, videos }: { photos: GalleryPhoto[]; videos
       )}
       {photos.length > 0 && (
         <section className="mt-14" aria-labelledby="photos-title">
-          <h2 id="photos-title" className="mb-6 font-display text-[1.6rem] font-light tracking-[-0.04em]">{t.media.photos}</h2>
+          <h2 id="photos-title" className="mb-6 font-display text-[1.4rem] font-light tracking-[-0.04em]">{t.media.photos}</h2>
           <PhotoGrid photos={photos} />
         </section>
       )}
@@ -122,7 +122,7 @@ export function ContactView() {
           <Clock className="mt-0.5 h-6 w-6 shrink-0 text-cobalt" />
           <div>
             <p className="text-[0.85rem] text-muted">{t.contact.hours}</p>
-            <p className="mt-1 text-[1.1rem] whitespace-pre-line">{hours}</p>
+            <p className="mt-1 text-[1.05rem] whitespace-pre-line">{hours}</p>
           </div>
         </div>
       )}

@@ -47,7 +47,7 @@ export function Categories({ covers, counts }: { covers: Record<string, string>;
             <ArrowUpRight className="h-4 w-4" />
           </span>
         </div>
-        <h3 className={`mt-4 font-display font-normal tracking-[-0.04em] ${big ? "text-[1.4rem] sm:text-[1.9rem]" : "text-[1.05rem] sm:text-[1.25rem]"}`}>
+        <h3 className={`mt-4 font-display font-normal tracking-[-0.04em] ${big ? "text-[1.2rem] sm:text-[1.5rem]" : "text-[1rem] sm:text-[1.1rem]"}`}>
           {name}
         </h3>
         {n > 0 && <p className="mt-1 text-[0.85rem] text-muted">{t.catSection.count(n)}</p>}

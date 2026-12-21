@@ -15,7 +15,7 @@ export function WhyUs() {
     <section aria-labelledby="why-title" className="border-y border-line bg-white">
       <div className="mx-auto grid max-w-[1400px] gap-12 px-5 py-24 sm:px-8 sm:py-32 lg:grid-cols-12 lg:gap-8 lg:px-12 lg:py-36">
         <div className="lg:col-span-4">
-          <h2 id="why-title" className="font-display text-[clamp(1.9rem,4.2vw,3.6rem)] leading-[1.04] font-light tracking-[-0.05em] text-balance lg:sticky lg:top-28">
+          <h2 id="why-title" className="font-display text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.04] font-light tracking-[-0.05em] text-balance lg:sticky lg:top-28">
             {t.why.title}
           </h2>
         </div>

@@ -21,7 +21,7 @@ export function Footer() {
         <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Logo name={name} logoUrl={mediaUrl(settings.logo_path)} inverted className="[--color-paper:var(--color-graphite)]" />
-            <p className="mt-6 max-w-[22rem] font-display text-[1.5rem] leading-[1.2] font-light tracking-[-0.04em]">{t.footer.tagline}</p>
+            <p className="mt-6 max-w-[22rem] font-display text-[1.25rem] leading-[1.25] font-light tracking-[-0.04em]">{t.footer.tagline}</p>
           </div>
           {categories.length > 0 && (
             <nav aria-label={t.footer.sections} className="lg:col-span-3">

@@ -24,9 +24,9 @@ export function PageHeading({
   const lead = leadKey ? (s[leadKey] as string | undefined) : undefined;
   return (
     <div className="max-w-[48rem]">
-      <h1 className="font-display text-[clamp(2.2rem,5.5vw,4.6rem)] leading-[1] font-light tracking-[-0.055em] text-balance">{title}</h1>
+      <h1 className="font-display text-[clamp(1.9rem,3.6vw,3rem)] leading-[1.05] font-light tracking-[-0.055em] text-balance">{title}</h1>
       {typeof lead === "string" && lead && (
-        <p className="mt-5 max-w-[38rem] text-[1.05rem] leading-relaxed text-muted sm:text-[1.12rem]">{lead}</p>
+        <p className="mt-5 max-w-[38rem] text-[1rem] leading-relaxed text-muted sm:text-[1.06rem]">{lead}</p>
       )}
     </div>
   );

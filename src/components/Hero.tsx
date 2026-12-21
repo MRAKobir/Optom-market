@@ -46,7 +46,7 @@ export function Hero({ featured, gallery }: { featured: ProductWithImages[]; gal
         <div className="grid gap-8 sm:gap-10 lg:grid-cols-12 lg:items-end lg:gap-8">
           <h1
             key={locale}
-            className="font-display text-[clamp(2.35rem,6.6vw,6.6rem)] leading-[0.98] font-light tracking-[-0.055em] text-balance text-graphite lg:col-span-8"
+            className="font-display text-[clamp(2.1rem,4.6vw,4.25rem)] leading-[1.02] font-light tracking-[-0.055em] text-balance text-graphite lg:col-span-8"
           >
             {customTitle ? (
               <span className="line-mask">

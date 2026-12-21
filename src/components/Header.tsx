@@ -179,7 +179,7 @@ export function Header() {
                 }}
               >
                 <Link href={p.href} onClick={() => setOpen(false)} className="block py-4">
-                  <span className="font-display text-[1.65rem] font-light tracking-[-0.03em]">{p.label}</span>
+                  <span className="font-display text-[1.45rem] font-light tracking-[-0.03em]">{p.label}</span>
                 </Link>
               </li>
             ))}

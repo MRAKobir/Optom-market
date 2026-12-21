@@ -94,8 +94,8 @@ export function ProductDetail({
               {product.is_new && <span className="rounded-full bg-cobalt px-3 py-1 text-[0.78rem] font-semibold text-white uppercase">{t.products.badgeNew}</span>}
               {product.is_featured && <span className="rounded-full bg-white px-3 py-1 text-[0.78rem] font-semibold">{t.products.badgeFeatured}</span>}
             </div>
-            <h1 className="mt-4 font-display text-[clamp(1.8rem,3.6vw,3rem)] leading-[1.06] font-light tracking-[-0.045em] text-balance">{name}</h1>
-            <p className="mt-5 text-[1.5rem] font-semibold tracking-[-0.02em] tabular-nums">
+            <h1 className="mt-4 font-display text-[clamp(1.6rem,2.8vw,2.3rem)] leading-[1.1] font-light tracking-[-0.045em] text-balance">{name}</h1>
+            <p className="mt-5 text-[1.35rem] font-semibold tracking-[-0.02em] tabular-nums">
               {product.price != null ? formatPrice(product.price, locale) : <span className="text-[1.05rem] font-medium text-cobalt">{t.products.priceOnRequest}</span>}
             </p>
             <Availability value={product.availability} className="mt-3 text-[0.92rem]" />
@@ -136,14 +136,14 @@ export function ProductDetail({
 
       {video && (video.video_path || video.external_url) && (
         <section className="mt-20 max-w-[900px]" aria-label={t.product.video}>
-          <h2 className="mb-5 font-display text-[clamp(1.4rem,2.6vw,2rem)] font-light tracking-[-0.04em]">{t.product.video}</h2>
+          <h2 className="mb-5 font-display text-[clamp(1.3rem,2.2vw,1.7rem)] font-light tracking-[-0.04em]">{t.product.video}</h2>
           <VideoCard video={video} />
         </section>
       )}
 
       {related.length > 0 && (
         <section className="mt-24" aria-labelledby="related-title">
-          <h2 id="related-title" className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-light tracking-[-0.045em]">{t.product.related}</h2>
+          <h2 id="related-title" className="font-display text-[clamp(1.4rem,2.4vw,1.9rem)] font-light tracking-[-0.045em]">{t.product.related}</h2>
           <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-4 md:grid-cols-4 lg:gap-x-5">
             {related.map((p) => (
               <li key={p.id}><ProductCard product={p} /></li>

@@ -18,7 +18,7 @@ export function SectionHeading({
       <div className="max-w-[44rem]">
         <h2
           id={id}
-          className="font-display text-[clamp(1.9rem,4.2vw,3.6rem)] leading-[1.04] font-light tracking-[-0.05em] text-balance"
+          className="font-display text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.04] font-light tracking-[-0.05em] text-balance"
         >
           {title}
         </h2>

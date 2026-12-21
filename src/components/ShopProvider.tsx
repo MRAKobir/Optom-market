@@ -91,7 +91,7 @@ export function useContacts() {
   const telegramHandle = s.telegram_url.replace(/^https:\/\/(t|telegram)\.me\//, "@").replace(/\/$/, "");
   const rows = [
     s.telegram_url && { key: "telegram", label: t.contact.telegram, value: telegramHandle, action: t.contact.telegramAction, href: s.telegram_url },
-    s.phone && { key: "phone", label: t.contact.phone, value: s.phone, action: t.contact.phoneAction, href: `tel:${s.phone.replace(/[^+\d]/g, "")}` },
+    s.phone && { key: "phone", label: t.contact.phone, value: formatPhone(s.phone), action: t.contact.phoneAction, href: `tel:${s.phone.replace(/[^+\d]/g, "")}` },
     s.instagram_url && {
       key: "instagram",
       label: t.contact.instagram,
@@ -108,4 +108,11 @@ export function useContacts() {
     },
   ].filter(Boolean) as { key: string; label: string; value: string; action: string; href: string | null }[];
   return { rows, address, hours, primary: rows.find((r) => r.href) ?? null };
+}
+
+/** "+998938830112" -> "+998 93 883 01 12"; anything else is shown as typed. */
+function formatPhone(raw: string) {
+  const d = raw.replace(/\D/g, "");
+  const m = /^998(\d{2})(\d{3})(\d{2})(\d{2})$/.exec(d);
+  return m ? `+998 ${m[1]} ${m[2]} ${m[3]} ${m[4]}` : raw;
 }

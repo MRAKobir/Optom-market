@@ -38,7 +38,7 @@ export function Promo({ promo, count }: { promo: Promotion | undefined; count: n
             <PromoDates promo={promo} className="text-white/65" />
           </p>
           <div>
-            <h2 id="promo-title" className="font-display text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] font-light tracking-[-0.05em] text-balance">
+            <h2 id="promo-title" className="font-display text-[clamp(1.7rem,3.2vw,2.75rem)] leading-[1.02] font-light tracking-[-0.05em] text-balance">
               {loc(promo, "title", locale)}
             </h2>
             {text && <p className="mt-5 max-w-[30rem] text-[1rem] leading-relaxed whitespace-pre-line text-white/75 sm:text-[1.08rem]">{text}</p>}

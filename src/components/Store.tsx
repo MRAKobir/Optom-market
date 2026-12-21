@@ -23,7 +23,7 @@ export function Store({ photo }: { photo?: GalleryPhoto }) {
           <Photo src={src} alt="" sizes="(min-width: 1024px) 56vw, 100vw" className="aspect-[4/3] h-full w-full rounded-[20px] bg-black lg:aspect-auto lg:min-h-[560px]" />
         </div>
         <div className="flex flex-col p-7 pt-6 sm:p-12 lg:col-span-5 lg:py-14 lg:pr-14 lg:pl-8">
-          <h2 id="store-title" className="font-display text-[clamp(1.9rem,4vw,3.2rem)] leading-[1.04] font-light tracking-[-0.05em] text-balance">
+          <h2 id="store-title" className="font-display text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.04] font-light tracking-[-0.05em] text-balance">
             {t.store.title}
           </h2>
           <p className="mt-5 text-[1.05rem] leading-relaxed text-white/70">{t.store.lead}</p>
