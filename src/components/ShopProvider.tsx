@@ -83,15 +83,39 @@ export function useShop() {
   return ctx;
 }
 
-/** Contact channels the owner has actually filled in. */
-export function useContacts() {
-  const { settings: s, t, locale } = useShop();
+type ContactRow = { key: string; label: string; value: string; action: string; href: string | null };
+
+const phoneRow = (key: string, label: string, phone: string, action: string): ContactRow => ({
+  key,
+  label,
+  value: formatPhone(phone),
+  action,
+  href: `tel:${phone.replace(/[^+\d]/g, "")}`,
+});
+
+/**
+ * Contact channels the owner has actually filled in. With `departmentId`
+ * (a product's department) that department's own phone, if it has one,
+ * replaces the main phone. With `allPhones` every department phone is
+ * listed after the main one, for the contact page.
+ */
+export function useContacts({ departmentId, allPhones = false }: { departmentId?: string | null; allPhones?: boolean } = {}) {
+  const { settings: s, t, locale, categories } = useShop();
+  const dept = departmentId ? categories.find((c) => c.id === departmentId && !c.parent_id) : undefined;
+  const phone = dept?.phone || s.phone;
+  const deptName = (c: Category) => (locale === "ru" ? c.name_ru || c.name_uz : c.name_uz || c.name_ru);
+  const extraPhones = allPhones
+    ? categories
+        .filter((c) => !c.parent_id && c.phone && c.phone !== s.phone)
+        .map((c) => phoneRow(`phone-${c.id}`, `${t.contact.phone} · ${deptName(c)}`, c.phone, t.contact.phoneAction))
+    : [];
   const address = locale === "ru" ? s.address_ru || s.address_uz : s.address_uz || s.address_ru;
   const hours = locale === "ru" ? s.hours_ru || s.hours_uz : s.hours_uz || s.hours_ru;
   const telegramHandle = s.telegram_url.replace(/^https:\/\/(t|telegram)\.me\//, "@").replace(/\/$/, "");
   const rows = [
     s.telegram_url && { key: "telegram", label: t.contact.telegram, value: telegramHandle, action: t.contact.telegramAction, href: s.telegram_url },
-    s.phone && { key: "phone", label: t.contact.phone, value: formatPhone(s.phone), action: t.contact.phoneAction, href: `tel:${s.phone.replace(/[^+\d]/g, "")}` },
+    phone && phoneRow("phone", t.contact.phone, phone, t.contact.phoneAction),
+    ...extraPhones,
     s.instagram_url && {
       key: "instagram",
       label: t.contact.instagram,
@@ -106,7 +130,7 @@ export function useContacts() {
       action: t.contact.locationAction,
       href: s.maps_url || null,
     },
-  ].filter(Boolean) as { key: string; label: string; value: string; action: string; href: string | null }[];
+  ].filter(Boolean) as ContactRow[];
   return { rows, address, hours, primary: rows.find((r) => r.href) ?? null };
 }
 

@@ -56,13 +56,19 @@ website, even as a draft), **Nusxa olish** (copy as a new draft, with photos),
 
 ## Departments and subcategories
 
-**Bo'limlar** lists the nine departments. You can rename them, change the
+**Bo'limlar** lists the departments. You can rename them, change the
 order with the arrows, add a photo, or turn one off (**Nofaol** hides it from
 the website).
 
 **Turkum qo'shish** adds a subcategory inside a department (for example
 "Erkaklar aksessuarlari" inside "Erkaklar uchun mahsulotlar"). Subcategories
 appear as filters on the department page.
+
+**Bo'lim telefoni** (optional, departments only) gives a department its own
+phone number, for example a separate number for "Qurilish mollari". The
+product pages in that department then show this number instead of the main
+phone from **Sozlamalar**, and the contact page lists it as an extra row.
+Leave it empty to use the main phone.
 
 Deleting a department never deletes products: you choose where its products
 move first. A department that still has subcategories cannot be deleted until

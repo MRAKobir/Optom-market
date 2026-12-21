@@ -23,7 +23,6 @@ export function ProductDetail({
   video?: Video | null;
 }) {
   const { t, locale, categories } = useShop();
-  const { rows } = useContacts();
   const images = [...product.product_images].sort((a, b) => a.sort_order - b.sort_order);
   const [current, setCurrent] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);
@@ -31,6 +30,7 @@ export function ProductDetail({
   const description = loc(product, "description", locale);
   const sub = categories.find((c) => c.id === product.category_id && c.parent_id);
   const category = departmentOf(categories, product.category_id);
+  const { rows } = useContacts({ departmentId: category?.id });
   const img = images[current];
   const actions = rows.filter((r) => r.href && r.key !== "location");
 

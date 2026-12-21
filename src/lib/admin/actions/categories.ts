@@ -10,6 +10,7 @@ export type CategoryInput = {
   is_active: boolean;
   image_path: string | null;
   parent_id: string | null;
+  phone: string;
 };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -24,7 +25,11 @@ export async function saveCategory(id: string | null, input: CategoryInput) {
       is_active: bool(input.is_active),
       image_path: input.image_path ? input.image_path : null,
       parent_id: optionalUuid(input.parent_id),
+      phone: text(input.phone, 25),
     };
+    // Only departments carry their own phone; subcategories use their department's.
+    if (row.parent_id) row.phone = "";
+    if (row.phone && !/^\+?[0-9 ()-]{5,25}$/.test(row.phone)) throw new ActionError("phone");
     if (!row.name_uz || !row.name_ru) throw new ActionError("names");
     // Slugs share the /products/<x> address with product ids, so they must
     // never look like one.

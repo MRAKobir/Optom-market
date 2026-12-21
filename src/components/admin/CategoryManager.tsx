@@ -60,6 +60,7 @@ export function CategoryManager({ categories, counts }: { categories: Category[]
         is_active: cat?.is_active ?? true,
         image_path: cat?.image_path ?? null,
         parent_id: cat ? cat.parent_id : parent,
+        phone: cat?.phone ?? "",
       },
     });
   };
@@ -225,6 +226,11 @@ export function CategoryManager({ categories, counts }: { categories: Category[]
                 </Select>
               )}
             </Field>
+            {!e.form.parent_id && (
+              <Field label={c.phone} hint={c.phoneHint} optional={t.common.optional}>
+                {(id) => <Input id={id} type="tel" value={e.form.phone} maxLength={25} placeholder="+998 90 123 45 67" onChange={(ev) => set("phone", ev.target.value)} />}
+              </Field>
+            )}
             <ImageField label={c.image} hint={c.imageHint} value={e.form.image_path} onChange={(p) => set("image_path", p)} folder="categories" track={uploads.track} max={1400} frame="aspect-[4/5]" />
             <Toggle checked={e.form.is_active} onChange={(v) => set("is_active", v)} label={t.common.active} hint={c.activeHint} />
             {error && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-[0.9rem] text-red-700">{error}</p>}

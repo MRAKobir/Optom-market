@@ -8,12 +8,12 @@ const icons = { telegram: Telegram, phone: Phone, instagram: Instagram, location
 
 export function ContactList() {
   const { t } = useShop();
-  const { rows } = useContacts();
+  const { rows } = useContacts({ allPhones: true });
   if (!rows.length) return <p className="mt-12 rounded-[18px] border border-dashed border-line p-8 text-muted">{t.contact.empty}</p>;
   return (
     <ul className="mt-12 border-b border-line">
       {rows.map(({ key, label, value, action, href }) => {
-        const Icon = icons[key as keyof typeof icons];
+        const Icon = icons[(key.startsWith("phone") ? "phone" : key) as keyof typeof icons];
         const external = href?.startsWith("http");
         const inner = (
           <>

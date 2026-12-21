@@ -7,6 +7,8 @@ export type Category = {
   name_ru: string;
   image_path: string | null;
   parent_id: string | null;
+  /** Optional department phone; '' means the main shop phone. */
+  phone: string;
   sort_order: number;
   is_active: boolean;
   created_at: string;
