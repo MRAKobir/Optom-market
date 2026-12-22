@@ -9,6 +9,17 @@ import { StorageMeter } from "./StorageMeter";
 import { IBox, ICheck, ICog, IGrid, IHome, IImage, IPlus, IVideo } from "./icons";
 import { Badge, Card, PageHeader, cx } from "./ui";
 
+const MONTHS = {
+  uz: ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"],
+  ru: ["янв.", "февр.", "мар.", "апр.", "мая", "июн.", "июл.", "авг.", "сент.", "окт.", "нояб.", "дек."],
+};
+
+/** "21-dek, 2026" / "21 дек. 2026 г." in Tashkent time, the same on server and browser. */
+function shortDate(date: Date, locale: string) {
+  const [y, m, d] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tashkent" }).format(date).split("-").map(Number);
+  return locale === "ru" ? `${d} ${MONTHS.ru[m - 1]} ${y} г.` : `${d}-${MONTHS.uz[m - 1]}, ${y}`;
+}
+
 type Recent = {
   id: string;
   name_uz: string;
@@ -55,7 +66,9 @@ export function Dashboard({
     { label: d.checkHero, done: checklist.hero, href: "/admin/settings#homepage" },
     { label: d.checkProducts, done: checklist.products, href: "/admin/products" },
   ];
-  const fmt = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "uz-Latn-UZ", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Tashkent" });
+  // Month names are spelled out here: browsers such as Chrome ship no Uzbek
+  // date data ("2026 M12 21"), which also made the page differ from the server.
+  const fmt = { format: (date: Date) => shortDate(date, locale) };
 
   return (
     <>
