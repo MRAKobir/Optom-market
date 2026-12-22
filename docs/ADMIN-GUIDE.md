@@ -116,3 +116,8 @@ The dashboard shows how much space photos and videos use. The free plan has
 appears at 80%, a red one at 95%. When it is full, new uploads are refused but
 everything on the site keeps working. Delete unneeded files, or ask your
 developer to upgrade the plan. Deleting a file frees space immediately.
+
+## Changing the password
+
+Open **Sozlamalar**, scroll to the bottom to **Parolni o'zgartirish**, type the current
+password, then the new one twice. Use at least 8 characters.
