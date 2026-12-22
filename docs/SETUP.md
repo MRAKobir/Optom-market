@@ -21,6 +21,8 @@ All security is enforced inside the database by Row Level Security (RLS).
    | `20261219000200_security.sql` | RLS policies, the `is_admin()` check, the `media` storage bucket and its policies |
    | `20261219000300_seed.sql` | Starting departments and default site settings (no products) |
    | `20261220000100_catalog_upgrade.sql` | Subcategories, the nine departments, homepage/new/availability fields, product video link, the storage usage function |
+   | `20261221000200_department_phone.sql` | Optional phone number per department |
+   | `20261222000100_kids_department.sql` | Two more departments: Bolalar uchun mahsulotlar (children) and Qurilish mollari |
 
    All migrations are safe to re-run: they don't drop tables or delete data.
 
