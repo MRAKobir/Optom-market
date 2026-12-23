@@ -80,15 +80,15 @@ those are deleted or moved.
 
 - **Yangi kelgan mahsulotlar** — products marked "Yangi kelgan" (up to 8).
 - **Bo'limlar qatorlari** — one row per department (up to 5 products). If you
-  pick none, the 4 newest products of that department appear automatically.
+  pick fewer than 5, that department's newest products fill the row.
   A department with no products is not shown.
 - **Tavsiya etilgan mahsulotlar** — up to 8.
 
 Add with **Mahsulot qo'shish**, reorder with the arrows, remove with
 **Olib tashlash** (this only removes it from the row, not from the site).
 
-The title, text and main photo at the top of the homepage are in
-**Sayt sozlamalari**; the main photo can also be chosen in **Do'kon suratlari**.
+The title and text at the top of the homepage are in **Sayt sozlamalari**, with
+an optional background photo (also selectable in **Do'kon suratlari**).
 
 ### Where each photo and video appears
 
@@ -98,8 +98,8 @@ The title, text and main photo at the top of the homepage are in
 | Large product in each department row | The first of the five products in that row (**Bosh sahifa**) |
 | Photo beside the address | Your first horizontal photo in **Do'kon suratlari**. Until you add one, a default shop photo is shown |
 | Video | The first published video in **Videolar**. Upright phone videos keep their shape |
-| Background behind the main title (optional) | **Sozlamalar → Bosh sahifa surati** |
-| Logo | **Sozlamalar** |
+| Background behind the main title (optional) | **Sayt sozlamalari → Bosh sahifa surati** |
+| Logo | **Sayt sozlamalari** |
 
 The video, gallery photos and promotion appear in the middle of the page as
 soon as you publish one; until then the shop's address block stands there.
