@@ -1,52 +1,52 @@
 "use client";
 
-import { ArrowUpRight, Instagram, Phone, Pin, Telegram } from "./Icons";
-import { SectionHeading } from "./SectionHeading";
+import { Clock, Instagram, Phone, Pin, Telegram } from "./Icons";
 import { useContacts, useShop } from "./ShopProvider";
 
 const icons = { telegram: Telegram, phone: Phone, instagram: Instagram, location: Pin } as const;
 
-export function ContactList() {
+/** Every channel the owner filled in. `location` is left out where the shop's
+ *  address is already on the same page. */
+export function ContactList({ location = true, hours }: { location?: boolean; hours?: string }) {
   const { t } = useShop();
-  const { rows } = useContacts({ allPhones: true });
-  if (!rows.length) return <p className="mt-12 rounded-[18px] border border-dashed border-line p-8 text-muted">{t.contact.empty}</p>;
+  const { rows: all } = useContacts({ allPhones: true });
+  const rows = location ? all : all.filter((r) => r.key !== "location");
+  if (!rows.length) return <p className="rounded-photo border border-dashed border-line p-8 text-muted">{t.contact.empty}</p>;
   return (
-    <ul className="mt-12 border-b border-line">
+    <ul className="border-t border-graphite/80">
       {rows.map(({ key, label, value, action, href }) => {
         const Icon = icons[(key.startsWith("phone") ? "phone" : key) as keyof typeof icons];
         const external = href?.startsWith("http");
+        const cls = "group flex flex-wrap items-center gap-x-6 gap-y-3 py-6 sm:py-8";
         const inner = (
           <>
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-cobalt-mist text-cobalt transition-colors duration-500 group-hover:bg-cobalt group-hover:text-white sm:h-14 sm:w-14">
-              <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
+            <Icon className="h-6 w-6 shrink-0 text-cobalt" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[0.88rem] text-muted">{label}</span>
+              <span className="mt-1 block font-display text-[1.3rem] leading-tight tracking-[-0.018em] break-words transition-colors duration-300 group-hover:text-cobalt sm:text-[1.7rem] lg:text-[2rem]">{value}</span>
             </span>
-            <span className="min-w-0">
-              <span className="block text-[0.85rem] text-muted">{label}</span>
-              <span className="mt-1 block font-display text-[1.05rem] leading-snug font-light tracking-[-0.03em] break-words sm:text-[1.25rem] lg:text-[1.45rem]">{value}</span>
-            </span>
-            {href && (
-              <span className="inline-flex items-center gap-2 text-[0.9rem] font-medium">
-                <span className="hidden sm:inline">{action}</span>
-                <span className="grid h-10 w-10 place-items-center rounded-full border border-line transition-all duration-500 ease-out-soft group-hover:border-graphite group-hover:bg-graphite group-hover:text-white">
-                  <ArrowUpRight className="h-4 w-4" />
-                </span>
-              </span>
-            )}
+            {href && <span className="link-line hidden text-[0.95rem] text-cobalt sm:inline">{action}</span>}
           </>
         );
-        const cls = "group -mx-3 grid grid-cols-[auto_1fr_auto] items-center gap-4 rounded-[18px] px-3 py-6 transition-colors duration-500 sm:gap-8 sm:py-8 lg:-mx-6 lg:px-6";
         return (
-          <li key={key} className="border-t border-line">
+          <li key={key} className="border-b border-line">
             {href ? (
-              <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className={`${cls} hover:bg-white`}>
-                {inner}
-              </a>
+              <a href={href} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined} className={cls}>{inner}</a>
             ) : (
               <div className={cls}>{inner}</div>
             )}
           </li>
         );
       })}
+      {hours && (
+        <li className="flex items-center gap-x-6 border-b border-line py-6 sm:py-8">
+          <Clock className="h-6 w-6 shrink-0 text-cobalt" />
+          <span>
+            <span className="block text-[0.88rem] text-muted">{t.contact.hours}</span>
+            <span className="mt-1 block font-display text-[1.3rem] leading-tight tracking-[-0.018em] whitespace-pre-line sm:text-[1.7rem] lg:text-[2rem]">{hours}</span>
+          </span>
+        </li>
+      )}
     </ul>
   );
 }
@@ -54,9 +54,14 @@ export function ContactList() {
 export function Contact() {
   const { t } = useShop();
   return (
-    <section id="contact" aria-labelledby="contact-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 sm:pb-32 lg:px-12 lg:pb-40">
-      <SectionHeading id="contact-title" title={t.contact.title} lead={t.contact.lead} />
-      <ContactList />
+    <section id="contact" aria-labelledby="contact-title" className="bg-white">
+      <div className="shell grid gap-10 py-20 sm:py-28 lg:grid-cols-12 lg:gap-10 lg:py-32">
+        <div className="lg:col-span-4">
+          <h2 id="contact-title" className="h-section">{t.contact.title}</h2>
+          <p className="mt-5 max-w-[26rem] text-[1.05rem] leading-[1.65] text-muted">{t.contact.lead}</p>
+        </div>
+        <div className="lg:col-span-7 lg:col-start-6"><ContactList location={false} /></div>
+      </div>
     </section>
   );
 }

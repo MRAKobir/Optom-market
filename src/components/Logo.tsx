@@ -31,7 +31,7 @@ export function Logo({
       ) : (
         <StarMark className={`h-7 w-7 ${inverted ? "text-white" : "text-cobalt"}`} />
       )}
-      <span className="font-display text-[1.1rem] font-medium tracking-[-0.03em]">{name}</span>
+      <span className="font-brand text-[0.92rem] whitespace-nowrap font-medium min-[360px]:text-[1.02rem] tracking-[-0.03em]">{name}</span>
     </span>
   );
 }

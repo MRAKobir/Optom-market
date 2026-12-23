@@ -14,19 +14,10 @@ export function SectionHeading({
   invert?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-      <div className="max-w-[44rem]">
-        <h2
-          id={id}
-          className="font-display text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.04] font-light tracking-[-0.05em] text-balance"
-        >
-          {title}
-        </h2>
-        {lead && (
-          <p className={`mt-4 max-w-[36rem] text-[1.02rem] leading-relaxed sm:text-[1.1rem] ${invert ? "text-white/70" : "text-muted"}`}>
-            {lead}
-          </p>
-        )}
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+      <div className="max-w-[46rem]">
+        <h2 id={id} className="h-section">{title}</h2>
+        {lead && <p className={`mt-4 max-w-[36rem] text-[1.05rem] leading-relaxed ${invert ? "text-white/70" : "text-muted"}`}>{lead}</p>}
       </div>
       {aside}
     </div>

@@ -1,40 +1,86 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { mediaUrl } from "@/lib/media";
 import { loc, type GalleryPhoto, type Video } from "@/lib/types";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Close } from "./Icons";
+import { ChevronLeft, ChevronRight, Close, Play } from "./Icons";
 import { Photo } from "./Photo";
-import { SectionHeading } from "./SectionHeading";
 import { useShop } from "./ShopProvider";
 
-/** Video player: always user-started, with controls. preload="none" keeps
- *  pages light — nothing downloads until the visitor presses play. */
-export function VideoCard({ video }: { video: Video }) {
-  const { locale } = useShop();
+/**
+ * Video player: always started by the visitor. The frame takes the video's own
+ * shape (phone videos stay upright, no black bars), read from the cover photo
+ * or, without one, from the video's header.
+ */
+export function VideoCard({ video, invert = false }: { video: Video; invert?: boolean }) {
+  const { t, locale } = useShop();
+  const [ratio, setRatio] = useState<number | null>(null);
+  const [started, setStarted] = useState(false);
+  const player = useRef<HTMLVideoElement | null>(null);
   const src = video.external_url ?? mediaUrl(video.video_path);
+  const poster = mediaUrl(video.poster_path);
   const title = loc(video, "title", locale);
   const description = loc(video, "description", locale);
+  const measure = useCallback((w: number, h: number) => w > 0 && h > 0 && setRatio(w / h), []);
   if (!src) return null;
+  const shape = ratio ?? 16 / 9;
   return (
-    <figure>
-      <div className="overflow-hidden rounded-[18px] bg-black">
+    <figure className="mx-auto w-full" style={{ maxWidth: `calc(78svh * ${shape})` }}>
+      <div className="group relative overflow-hidden rounded-photo bg-glaze-deep" style={{ aspectRatio: shape }}>
         <video
-          controls
+          ref={(el) => {
+            player.current = el;
+            // The header can be read before React attaches onLoadedMetadata.
+            if (el && el.readyState >= 1 && ratio == null) measure(el.videoWidth, el.videoHeight);
+          }}
+          controls={started}
           playsInline
-          preload="none"
-          poster={mediaUrl(video.poster_path) ?? undefined}
-          className="aspect-video w-full bg-black object-contain"
+          preload={poster ? "none" : "metadata"}
+          onLoadedMetadata={(e) => measure(e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
+          onPlay={() => setStarted(true)}
+          className="absolute inset-0 h-full w-full object-contain"
           aria-label={title}
         >
-          <source src={src} type={video.mime_type ?? undefined} />
+          {/* #t shows the first frame while there is no cover photo. */}
+          <source src={poster ? src : `${src}#t=0.1`} type={video.mime_type ?? undefined} />
         </video>
+        {!started && (
+          <button
+            type="button"
+            onClick={() => {
+              setStarted(true);
+              // A refused start (e.g. a power-saving phone) leaves the normal controls showing.
+              player.current?.play().catch(() => {});
+            }}
+            className="absolute inset-0 grid w-full place-items-center focus-visible:-outline-offset-4 focus-visible:outline-white"
+            aria-label={`${t.media.play}: ${title}`}
+          >
+            {poster && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={poster}
+                alt=""
+                ref={(el) => {
+                  // Cached covers can finish loading before React attaches onLoad.
+                  if (el?.complete && ratio == null) measure(el.naturalWidth, el.naturalHeight);
+                }}
+                onLoad={(e) => measure(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            )}
+            <span className="relative grid h-18 w-18 place-items-center rounded-full bg-white text-cobalt transition-transform duration-500 ease-out-soft group-hover:scale-110 sm:h-22 sm:w-22">
+              <Play className="h-8 w-8 translate-x-0.5" />
+            </span>
+          </button>
+        )}
       </div>
-      <figcaption className="mt-3">
-        <p className="font-medium">{title}</p>
-        {description && <p className="mt-1 text-[0.92rem] leading-relaxed text-muted">{description}</p>}
-      </figcaption>
+      {(title || description) && (
+        <figcaption className="mt-4">
+          <p className="font-medium">{title}</p>
+          {description && <p className={`mt-1 text-[0.95rem] leading-relaxed ${invert ? "text-white/70" : "text-muted"}`}>{description}</p>}
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -66,7 +112,7 @@ export function Lightbox({ photos, index, onClose }: { photos: { src: string; al
       role="dialog"
       aria-modal="true"
       aria-label={p.alt || t.media.photos}
-      className="fixed inset-0 z-[70] flex flex-col bg-black/95 text-white"
+      className="fixed inset-0 z-[70] flex flex-col bg-glaze-deep/97 text-white"
       onTouchStart={(e) => setTouchX(e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX == null) return;
@@ -101,58 +147,59 @@ export function Lightbox({ photos, index, onClose }: { photos: { src: string; al
   );
 }
 
-export function PhotoGrid({ photos, limit }: { photos: GalleryPhoto[]; limit?: number }) {
+/** All photos in an even grid, or, on the homepage, a composed first few:
+ *  five make one large and four small; with `strip`, up to four in a row. */
+export function PhotoGrid({ photos, limit, strip = false }: { photos: GalleryPhoto[]; limit?: number; strip?: boolean }) {
   const { t, locale } = useShop();
   const [open, setOpen] = useState<number | null>(null);
   const shown = limit ? photos.slice(0, limit) : photos;
+  const lead = !strip && limit != null && shown.length >= 5;
   const full = photos.map((p) => ({ src: mediaUrl(p.path)!, alt: loc(p, "caption", locale), w: p.width, h: p.height }));
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:gap-5">
-        {shown.map((p, i) => (
-          <li key={p.id} className={limit && i === 0 ? "col-span-2 row-span-2" : ""}>
-            <button type="button" onClick={() => setOpen(i)} className="group block h-full w-full text-left" aria-label={`${t.media.open}: ${loc(p, "caption", locale) || i + 1}`}>
-              <Photo
-                src={mediaUrl(p.thumb_path)!}
-                alt={loc(p, "caption", locale)}
-                sizes={limit && i === 0 ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 50vw"}
-                className={`rounded-[16px] ${limit && i === 0 ? "aspect-square h-full" : "aspect-square"}`}
-                imgClassName="transition-transform duration-[1.2s] ease-out-soft group-hover:scale-[1.04]"
-              />
-            </button>
-          </li>
-        ))}
+      <ul className={`grid grid-cols-2 gap-2 sm:gap-3 ${limit ? "lg:grid-cols-4" : "md:grid-cols-3 lg:grid-cols-4"}`}>
+        {shown.map((p, i) => {
+          const big = lead && i === 0;
+          return (
+            <li key={p.id} className={big ? "col-span-2 row-span-2" : ""}>
+              <button type="button" onClick={() => setOpen(i)} className="group block h-full w-full" aria-label={`${t.media.open}: ${loc(p, "caption", locale) || i + 1}`}>
+                <Photo
+                  src={mediaUrl(big ? p.path : p.thumb_path)!}
+                  alt={loc(p, "caption", locale)}
+                  sizes={big ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+                  className="aspect-square h-full w-full rounded-photo"
+                  imgClassName="transition-transform duration-[1.1s] ease-out-soft group-hover:scale-[1.035]"
+                />
+              </button>
+            </li>
+          );
+        })}
       </ul>
       {open != null && <Lightbox photos={full} index={open} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
-/** Homepage strip: a few market photos and the first video. */
+/** Homepage "screening room": the first video leads, photos run underneath.
+ *  Without a video the photos take the whole stage. */
 export function MediaShowcase({ photos, videos }: { photos: GalleryPhoto[]; videos: Video[] }) {
   const { t } = useShop();
   if (!photos.length && !videos.length) return null;
+  const video = videos[0];
   return (
-    <section aria-labelledby="media-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 sm:pb-32 lg:px-12 lg:pb-40">
-      <SectionHeading
-        id="media-title"
-        title={t.media.title}
-        lead={t.media.lead}
-        aside={
-          <Link href="/gallery" className="inline-flex h-11 w-fit shrink-0 items-center gap-2 rounded-full border border-graphite/20 px-5 text-[0.92rem] font-medium transition-colors hover:border-graphite">
-            {t.media.viewAll} <ArrowUpRight className="h-4 w-4" />
-          </Link>
-        }
-      />
-      <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-5">
-        {photos.length > 0 && (
-          <div className={videos.length ? "lg:col-span-7" : "lg:col-span-12"}>
-            <PhotoGrid photos={photos} limit={6} />
+    <section aria-labelledby="media-title" className="bg-glaze text-white">
+      <div className="shell py-20 sm:py-28 lg:py-32">
+        <div className={video ? "grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-14" : "flex flex-wrap items-end justify-between gap-6"}>
+          <div className={video ? "lg:col-span-4" : ""}>
+            <h2 id="media-title" className="h-section">{t.media.title}</h2>
+            <p className="mt-4 max-w-[30rem] text-[1.05rem] leading-relaxed text-white/70">{t.media.lead}</p>
+            {video && <Link href="/gallery" className="btn btn-gilt mt-8">{t.media.viewAll}</Link>}
           </div>
-        )}
-        {videos.length > 0 && (
-          <div className={photos.length ? "lg:col-span-5" : "lg:col-span-6"}>
-            <VideoCard video={videos[0]} />
+          {video ? <div className="lg:col-span-8"><VideoCard video={video} invert /></div> : <Link href="/gallery" className="btn btn-gilt">{t.media.viewAll}</Link>}
+        </div>
+        {photos.length > 0 && (
+          <div className={video ? "mt-12 lg:mt-16" : "mt-10"}>
+            <PhotoGrid photos={photos} limit={video || photos.length < 5 ? 4 : 5} strip={Boolean(video)} />
           </div>
         )}
       </div>

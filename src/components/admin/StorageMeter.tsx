@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { Usage } from "@/lib/admin/usage";
 import { useAdmin } from "./AdminProvider";
 import { Card, cx } from "./ui";
@@ -80,7 +81,7 @@ export function StorageBanner({ percent }: { percent: number }) {
   const { t } = useAdmin();
   if (percent < WARN_AT) return null;
   return (
-    <a
+    <Link
       href="/admin#storage"
       role="alert"
       className={cx(
@@ -89,6 +90,6 @@ export function StorageBanner({ percent }: { percent: number }) {
       )}
     >
       {t.dashboard.banner(Math.min(percent, 100))}
-    </a>
+    </Link>
   );
 }

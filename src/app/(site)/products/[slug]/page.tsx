@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CatalogBack, CatalogView } from "@/components/CatalogView";
+import { PageBand } from "@/components/PageBand";
 import { PageHeading } from "@/components/PageHeading";
 import { ProductDetail } from "@/components/ProductDetail";
 import { getCategories, getProduct, getProducts } from "@/lib/data";
@@ -58,13 +59,19 @@ export default async function ProductsSlugPage({ params }: PageProps<"/products/
   const dept = page.department;
   const ids = new Set(categoryTree(categories, dept.id));
   const list = products.filter((p) => p.category_id && ids.has(p.category_id));
+  const picked = list.filter((p) => p.show_on_home).sort((a, b) => a.home_order - b.home_order);
+  const cover = mediaUrl(dept.image_path) ?? mediaUrl([...picked, ...list].map(mainImage).find(Boolean)?.path);
   return (
-    <div className="mx-auto max-w-[1400px] px-5 pt-[120px] pb-24 sm:px-8 sm:pt-[140px] sm:pb-32 lg:px-12">
+    <>
+      <PageBand photo={cover}>
       <CatalogBack />
       <PageHeading section="catalog" leadKey={null} override={{ uz: dept.name_uz, ru: dept.name_ru }} />
-      <Suspense fallback={<div className="mt-10 h-40 animate-pulse rounded-[18px] bg-stone/60" />}>
+      </PageBand>
+      <div className="shell pt-4 pb-24 sm:pt-6 sm:pb-32">
+      <Suspense fallback={<div className="mt-4 h-40 animate-pulse rounded-photo bg-stone/60" />}>
         <CatalogView products={list} department={dept} />
       </Suspense>
-    </div>
+      </div>
+    </>
   );
 }

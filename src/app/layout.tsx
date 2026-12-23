@@ -1,11 +1,19 @@
 import type { Viewport } from "next";
-import { Onest, Unbounded } from "next/font/google";
+import { Commissioner, Onest, Unbounded } from "next/font/google";
 import "./globals.css";
 
-const display = Unbounded({
-  variable: "--font-unbounded",
+// Flared headline face; covers Uzbek Latin and Russian equally well.
+const display = Commissioner({
+  variable: "--font-commissioner",
   subsets: ["latin", "cyrillic"],
-  weight: ["300", "400", "500"],
+  axes: ["FLAR", "VOLM"],
+});
+
+// The wordmark only.
+const brand = Unbounded({
+  variable: "--font-unbounded",
+  subsets: ["latin"],
+  weight: "500",
 });
 
 const body = Onest({
@@ -14,12 +22,12 @@ const body = Onest({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f5f5f2",
+  themeColor: "#0c1a4b",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="uz" className={`${display.variable} ${body.variable} antialiased`}>
+    <html lang="uz" className={`${display.variable} ${brand.variable} ${body.variable} antialiased`}>
       <body>{children}</body>
     </html>
   );

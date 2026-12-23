@@ -53,7 +53,8 @@ export function Header() {
 
   const name = settings.business_name || "Optom Market";
   const logo = mediaUrl(settings.logo_path);
-  const solid = scrolled || pathname !== "/";
+  // Every page opens on a glaze-blue band except single products (their id is a UUID).
+  const solid = scrolled || /^\/products\/[0-9a-f-]{36}$/i.test(pathname);
 
   return (
     <>
@@ -64,13 +65,14 @@ export function Header() {
         {t.nav.skip}
       </a>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500 ${
-          solid ? "border-b border-line/80 bg-paper/85 backdrop-blur-xl" : "border-b border-transparent bg-paper/0"
+        style={{ viewTransitionName: "site-header" }}
+        className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color] duration-500 ${
+          solid ? "border-line bg-paper/92 text-graphite backdrop-blur-xl" : "border-transparent text-white"
         }`}
       >
-        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-6 px-5 sm:px-8 lg:px-12">
+        <div className="shell flex h-[72px] items-center justify-between gap-3 sm:gap-6">
           <Link href="/" aria-label={`${name} — ${t.nav.home}`} className="shrink-0">
-            <Logo name={name} logoUrl={logo} />
+            <Logo name={name} logoUrl={logo} inverted={!solid} className={solid ? "" : "[--color-paper:var(--color-glaze)]"} />
           </Link>
 
           <nav aria-label={t.nav.main} className="hidden lg:block">
@@ -83,31 +85,31 @@ export function Header() {
                     <Link
                       href={p.href}
                       aria-current={active ? "page" : undefined}
-                      className={`group relative block rounded-full px-3.5 py-2 text-[0.92rem] transition-colors hover:text-graphite ${
-                        active ? "text-graphite" : "text-graphite/75"
+                      className={`group relative block rounded-full px-3.5 py-2 text-[0.92rem] transition-opacity hover:opacity-100 ${
+                        active ? "opacity-100" : "opacity-80"
                       }`}
                     >
                       {p.label}
                       <span
-                        className={`absolute inset-x-3.5 bottom-1 h-px origin-left bg-cobalt transition-transform duration-500 ease-out-soft group-hover:scale-x-100 ${
+                        className={`absolute inset-x-3.5 bottom-1 h-px origin-left bg-gilt transition-transform duration-500 ease-out-soft group-hover:scale-x-100 ${
                           active ? "scale-x-100" : "scale-x-0"
                         }`}
                       />
                     </Link>
                     {menu && (
                       <div className="invisible absolute top-full left-1/2 w-[min(640px,80vw)] -translate-x-1/2 translate-y-2 pt-3 opacity-0 transition-all duration-300 ease-out-soft group-focus-within/menu:visible group-focus-within/menu:translate-y-0 group-focus-within/menu:opacity-100 group-hover/menu:visible group-hover/menu:translate-y-0 group-hover/menu:opacity-100">
-                        <div className="rounded-[20px] border border-line/80 bg-white p-3 shadow-[0_24px_60px_-24px_rgba(20,24,31,0.25)]">
+                        <div className="rounded-xl bg-white p-3 text-graphite shadow-[0_30px_70px_-30px_rgba(8,18,54,0.55)]">
                           <ul className="grid grid-cols-2 gap-1">
                             {categories.map((c) => (
                               <li key={c.id}>
-                                <Link href={`/products/${c.slug}`} className="block rounded-[12px] px-4 py-3 text-[0.92rem] transition-colors hover:bg-paper">
+                                <Link href={`/products/${c.slug}`} className="block rounded-lg px-4 py-3 text-[0.92rem] transition-colors hover:bg-paper">
                                   {loc(c, "name", locale)}
                                 </Link>
                               </li>
                             ))}
                           </ul>
-                          <Link href="/products" className="mt-2 flex items-center justify-between rounded-[12px] bg-cobalt-mist px-4 py-3 text-[0.9rem] font-medium text-cobalt">
-                            {t.catalog.allDepartments} <span aria-hidden="true">→</span>
+                          <Link href="/products" className="mt-2 flex items-center justify-between rounded-lg bg-cobalt-mist px-4 py-3 text-[0.9rem] font-medium text-cobalt">
+                            {t.products.viewAll}
                           </Link>
                         </div>
                       </div>
@@ -120,11 +122,11 @@ export function Header() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:block">
-              <LanguageSwitch />
+              <LanguageSwitch invert={!solid} />
             </div>
             <Link
               href="/contact"
-              className="hidden h-10 items-center rounded-full bg-cobalt px-5 text-[0.9rem] font-medium text-white transition-colors duration-300 hover:bg-cobalt-deep md:inline-flex"
+              className={`btn hidden! h-10 px-5 text-[0.9rem] md:inline-flex! ${solid ? "btn-cobalt" : "btn-gilt"}`}
             >
               {t.nav.contactCta}
             </Link>
@@ -136,7 +138,7 @@ export function Header() {
               }}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-[0.9rem] lg:hidden"
+              className="inline-flex h-10 items-center gap-2 rounded-full border border-current/25 px-4 text-[0.9rem] lg:hidden"
             >
               <Menu className="h-4 w-4" />
               {t.nav.menu}
@@ -151,27 +153,27 @@ export function Header() {
         role="dialog"
         aria-modal="true"
         aria-label={t.nav.menu}
-        className={`fixed inset-0 z-[55] flex flex-col bg-paper transition-[opacity,visibility] duration-500 lg:hidden ${
+        className={`fixed inset-0 z-[55] flex flex-col bg-glaze text-white transition-[opacity,visibility] duration-500 lg:hidden ${
           open ? "visible opacity-100" : "invisible opacity-0"
         }`}
       >
         <div className="flex h-[72px] items-center justify-between px-5 sm:px-8">
-          <Logo name={name} logoUrl={logo} />
+          <Logo name={name} logoUrl={logo} inverted className="[--color-paper:var(--color-glaze)]" />
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-[0.9rem]"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-white/25 px-4 text-[0.9rem]"
           >
             <Close className="h-4 w-4" />
             {t.nav.close}
           </button>
         </div>
         <nav aria-label={t.nav.main} className="flex-1 overflow-y-auto px-5 pt-4 pb-8 sm:px-8">
-          <ul className="border-t border-line">
+          <ul className="border-t border-white/15">
             {[{ href: "/", label: t.nav.home }, ...pages].map((p, i) => (
               <li
                 key={p.href}
-                className="border-b border-line transition-[opacity,transform] duration-700 ease-out-soft"
+                className="border-b border-white/15 transition-[opacity,transform] duration-700 ease-out-soft"
                 style={{
                   transitionDelay: open ? `${80 + i * 45}ms` : "0ms",
                   opacity: open ? 1 : 0,
@@ -179,7 +181,7 @@ export function Header() {
                 }}
               >
                 <Link href={p.href} onClick={() => setOpen(false)} className="block py-4">
-                  <span className="font-display text-[1.45rem] font-light tracking-[-0.03em]">{p.label}</span>
+                  <span className="font-display text-[1.75rem] tracking-[-0.02em]">{p.label}</span>
                 </Link>
               </li>
             ))}
@@ -191,7 +193,7 @@ export function Header() {
                   <Link
                     href={`/products/${c.slug}`}
                     onClick={() => setOpen(false)}
-                    className="inline-flex h-10 items-center rounded-full bg-white px-4 text-[0.9rem]"
+                    className="inline-flex h-10 items-center rounded-full bg-white/10 px-4 text-[0.9rem]"
                   >
                     {loc(c, "name", locale)}
                   </Link>
@@ -200,12 +202,12 @@ export function Header() {
             </ul>
           )}
         </nav>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-5 sm:px-8">
-          <LanguageSwitch />
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/15 px-5 py-5 sm:px-8">
+          <LanguageSwitch invert />
           <Link
             href="/contact"
             onClick={() => setOpen(false)}
-            className="inline-flex h-11 items-center rounded-full bg-cobalt px-6 font-medium text-white"
+            className="btn btn-gilt"
           >
             {t.nav.contactCta}
           </Link>

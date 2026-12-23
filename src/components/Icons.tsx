@@ -65,3 +65,6 @@ export const ChevronRight = (p: P) => (
 export const Search = (p: P) => (
   <svg {...base} {...p}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
 );
+export const Sort = (p: P) => (
+  <svg {...base} {...p}><path d="M7 5v14M3.5 15.5 7 19l3.5-3.5M17 19V5M13.5 8.5 17 5l3.5 3.5" /></svg>
+);

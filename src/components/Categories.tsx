@@ -1,71 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { mediaUrl } from "@/lib/media";
 import { departments, loc } from "@/lib/types";
-import { StarMark } from "./Logo";
-import { ArrowUpRight } from "./Icons";
-import { Photo } from "./Photo";
-import { SectionHeading } from "./SectionHeading";
 import { useShop } from "./ShopProvider";
 
-// Tailwind needs literal class names, so the column counts are spelled out.
-const restCols: Record<number, string> = {
-  1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5",
-};
-
-/** Two feature departments on top, the rest in one even row below. */
-export function Categories({ covers, counts }: { covers: Record<string, string>; counts: Record<string, number> }) {
+/** The shop directory: every department by name, stocked ones first. */
+export function Categories({ counts, total }: { counts: Record<string, number>; total: number }) {
   const { t, categories: all, locale } = useShop();
-  const categories = departments(all);
-  if (!categories.length) return null;
-  const top = categories.slice(0, 2);
-  const rest = categories.slice(2);
-  const cols = rest.length > 5 ? "lg:grid-cols-4" : restCols[rest.length] ?? "lg:grid-cols-4";
-
-  const tile = (c: (typeof categories)[number], big: boolean) => {
-    const src = mediaUrl(c.image_path) ?? covers[c.id];
-    const name = loc(c, "name", locale);
-    const n = counts[c.id] ?? 0;
-    return (
-      <Link href={`/products/${c.slug}`} className="group flex h-full w-full flex-col" aria-label={`${name} — ${t.catSection.view}`}>
-        <div className={`relative w-full overflow-hidden rounded-[18px] ${big ? "aspect-[4/3] lg:aspect-[7/5]" : "aspect-[4/5]"}`}>
-          {src ? (
-            <Photo
-              src={src}
-              alt=""
-              sizes={big ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 20vw, 50vw"}
-              className="h-full w-full"
-              imgClassName="transition-transform duration-[1.4s] ease-out-soft group-hover:scale-[1.045]"
-            />
-          ) : (
-            <div className="relative grid h-full w-full place-items-center bg-cobalt-mist">
-              <StarMark className="h-16 w-16 text-cobalt/25 transition-transform duration-[1.4s] ease-out-soft group-hover:rotate-45 [--color-paper:var(--color-cobalt-mist)]" />
-            </div>
-          )}
-          <span className="absolute top-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-graphite backdrop-blur transition-all duration-500 ease-out-soft sm:top-4 sm:right-4 lg:h-10 lg:w-10 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100">
-            <ArrowUpRight className="h-4 w-4" />
-          </span>
-        </div>
-        <h3 className={`mt-4 font-display font-normal tracking-[-0.04em] ${big ? "text-[1.2rem] sm:text-[1.5rem]" : "text-[1rem] sm:text-[1.1rem]"}`}>
-          {name}
-        </h3>
-        {n > 0 && <p className="mt-1 text-[0.85rem] text-muted">{t.catSection.count(n)}</p>}
-      </Link>
-    );
-  };
+  const list = departments(all);
+  if (!list.length) return null;
+  const sorted = [...list.filter((c) => counts[c.id]), ...list.filter((c) => !counts[c.id])];
 
   return (
-    <section id="departments" aria-labelledby="departments-title" className="mx-auto max-w-[1400px] px-5 pb-24 sm:px-8 sm:pb-32 lg:px-12 lg:pb-40">
-      <SectionHeading id="departments-title" title={t.catSection.title} lead={t.catSection.lead} />
-      <ul className="mt-12 grid gap-x-3 gap-y-8 sm:mt-14 sm:grid-cols-2 sm:gap-x-4 lg:gap-x-5">
-        {top.map((c) => <li key={c.id}>{tile(c, true)}</li>)}
-      </ul>
-      {rest.length > 0 && (
-        <ul className={`mt-10 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-4 lg:mt-12 lg:gap-x-5 ${cols}`}>
-          {rest.map((c) => <li key={c.id}>{tile(c, false)}</li>)}
+    <section id="departments" aria-labelledby="departments-title" className="bg-white">
+      <div className="shell grid gap-10 py-20 sm:py-28 lg:grid-cols-12 lg:gap-10 lg:py-32">
+        <div className="lg:col-span-4">
+          <h2 id="departments-title" className="h-section">{t.catSection.title}</h2>
+          <p className="mt-5 max-w-[27rem] text-[1.05rem] leading-[1.65] text-muted">{t.intro.statement}</p>
+          <Link href="/products" className="btn btn-cobalt mt-8">
+            {t.products.viewAll}
+            <span className="font-normal text-white/75 tabular-nums">{total}</span>
+          </Link>
+        </div>
+        <ul className="border-t border-graphite/80 sm:grid sm:grid-cols-2 sm:gap-x-10 lg:col-span-7 lg:col-start-6">
+          {sorted.map((c) => {
+            const n = counts[c.id] ?? 0;
+            return (
+              <li key={c.id} className="border-b border-line">
+                <Link href={`/products/${c.slug}`} className="group flex items-baseline justify-between gap-4 py-4 sm:py-5">
+                  <span className={`font-display text-[1.2rem] leading-snug tracking-[-0.012em] transition-colors duration-300 group-hover:text-cobalt sm:text-[1.3rem] ${n ? "" : "text-muted"}`}>
+                    {loc(c, "name", locale)}
+                  </span>
+                  <span className="shrink-0 text-[0.9rem] text-muted tabular-nums">{n || t.catSection.soon}</span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
-      )}
+      </div>
     </section>
   );
 }

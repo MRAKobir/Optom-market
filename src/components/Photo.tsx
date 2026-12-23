@@ -15,7 +15,7 @@ type Props = {
  *  Aspect ratio is always preserved (object-fit), never stretched. */
 export function Photo({ src, alt, sizes, className = "", imgClassName = "", priority, fit = "cover" }: Props) {
   return (
-    <div className={`relative overflow-hidden bg-stone ${className}`}>
+    <div className={`relative overflow-hidden ${/\bbg-/.test(className) ? "" : "bg-stone"} ${className}`}>
       <Image
         src={src}
         alt={alt}

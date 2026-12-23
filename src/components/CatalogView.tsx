@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
 import { departments, loc, subcategories, type Category, type ProductWithImages } from "@/lib/types";
-import { Close, Search } from "./Icons";
+import { ChevronLeft, Close, Search, Sort } from "./Icons";
 import { ProductCard } from "./ProductCard";
 import { useShop } from "./ShopProvider";
 
@@ -66,14 +66,14 @@ export function CatalogView({ products, department }: { products: ProductWithIma
 
   const chip = (on: boolean) =>
     `inline-flex h-10 shrink-0 items-center rounded-full px-4 text-[0.9rem] transition-colors duration-300 ${
-      on ? "bg-graphite text-white" : "bg-white text-graphite/75 hover:text-graphite"
+      on ? "bg-cobalt text-white" : "bg-white text-graphite hover:bg-cobalt-mist hover:text-cobalt"
     }`;
 
   return (
     <>
-      <div className="mt-10 flex flex-col gap-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <label className="relative block flex-1 sm:max-w-xl">
+      <div className="sticky top-[72px] z-30 -mx-5 bg-paper/95 px-5 py-4 backdrop-blur-xl sm:-mx-8 sm:px-8 lg:-mx-12 lg:px-12">
+        <div className="flex items-center gap-2.5 sm:gap-4">
+          <label className="relative block min-w-0 flex-1 sm:max-w-xl">
             <span className="sr-only">{t.catalog.search}</span>
             <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-muted" />
             <input
@@ -85,7 +85,7 @@ export function CatalogView({ products, department }: { products: ProductWithIma
               }}
               onBlur={() => setParam("q", query.trim() || null)}
               placeholder={t.catalog.search}
-              className="h-13 w-full rounded-full border border-line bg-white pr-12 pl-12 text-[1rem] outline-none transition-colors focus:border-graphite [&::-webkit-search-cancel-button]:hidden"
+              className={`h-12 w-full rounded-full border border-line bg-white pl-12 ${query ? "pr-11" : "pr-4"} text-[1rem] outline-none transition-colors focus:border-cobalt [&::-webkit-search-cancel-button]:hidden`}
             />
             {query && (
               <button
@@ -101,12 +101,14 @@ export function CatalogView({ products, department }: { products: ProductWithIma
               </button>
             )}
           </label>
-          <label className="flex items-center gap-2 sm:ml-auto">
-            <span className="text-[0.88rem] text-muted">{t.catalog.sort}</span>
+          <label className="relative flex shrink-0 items-center gap-3 sm:ml-auto">
+            {/* Phones: a round button with the native list behind it. */}
+            <Sort className="pointer-events-none absolute left-3.5 h-5 w-5 text-cobalt sm:hidden" />
+            <span className="sr-only text-[0.92rem] text-muted sm:not-sr-only">{t.catalog.sort}</span>
             <select
               value={sort}
               onChange={(e) => setParam("sort", e.target.value === "newest" ? null : e.target.value)}
-              className="h-11 rounded-full border border-line bg-white px-4 text-[0.92rem] outline-none focus:border-graphite"
+              className="h-12 w-12 appearance-none rounded-full border border-line bg-white text-[0.92rem] text-transparent outline-none focus:border-cobalt sm:w-auto sm:appearance-auto sm:px-4 sm:text-graphite [&>option]:text-graphite"
             >
               <option value="newest">{t.catalog.sortNewest}</option>
               <option value="price_asc">{t.catalog.sortPriceAsc}</option>
@@ -115,7 +117,9 @@ export function CatalogView({ products, department }: { products: ProductWithIma
             </select>
           </label>
         </div>
+      </div>
 
+      <div className="mt-2 flex flex-col gap-5">
         <div className="-mx-5 overflow-x-auto px-5 no-scrollbar sm:mx-0 sm:px-0">
           {department ? (
             subs.length > 0 && (
@@ -145,15 +149,15 @@ export function CatalogView({ products, department }: { products: ProductWithIma
       </div>
 
       {list.length > 0 ? (
-        <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-14">
+        <ul className="mt-6 grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-12">
           {list.slice(0, shown).map((p, i) => (
             <li key={p.id}>
-              <ProductCard product={p} priority={i < 4} />
+              <ProductCard product={p} priority={i < 4} showCategory={!department} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-6 rounded-[18px] border border-dashed border-line p-8 text-muted">
+        <p className="mt-6 rounded-photo border border-dashed border-line p-8 text-muted">
           {products.length ? t.catalog.noResults : t.products.empty}
         </p>
       )}
@@ -162,7 +166,7 @@ export function CatalogView({ products, department }: { products: ProductWithIma
           <button
             type="button"
             onClick={() => setShown((n) => n + PAGE)}
-            className="inline-flex h-12 items-center rounded-full border border-graphite/20 px-7 font-medium transition-colors hover:border-graphite"
+            className="btn btn-line px-7"
           >
             {t.catalog.loadMore} ({list.length - shown})
           </button>
@@ -175,8 +179,8 @@ export function CatalogView({ products, department }: { products: ProductWithIma
 export function CatalogBack() {
   const { t } = useShop();
   return (
-    <Link href="/products" className="mb-6 inline-flex items-center gap-1.5 text-[0.9rem] text-muted transition-colors hover:text-graphite">
-      ← {t.catalog.allDepartments}
+    <Link href="/products" className="mb-4 inline-flex w-fit items-center gap-1.5 text-[0.95rem] text-white/75 transition-colors hover:text-white">
+      <ChevronLeft className="h-4 w-4" /> {t.catalog.allDepartments}
     </Link>
   );
 }

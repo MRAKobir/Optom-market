@@ -21,9 +21,8 @@ const uz = {
     main: "Asosiy menyu",
   },
   hero: {
-    l1: "Kerakli",
-    l2: "hamma narsa —",
-    l3: "bir joyda.",
+    l1: "Kerakli hamma narsa",
+    l2: "bir joyda",
     lead: "Texnika, oshxona anjomlari, hammom va uy-ro'zg'or buyumlari, tozalash vositalari, asboblar, erkaklar va ayollar uchun mahsulotlar — barchasi bir do'konda.",
     primary: "Katalogni ko'rish",
     secondary: "Manzil va aloqa",
@@ -32,15 +31,13 @@ const uz = {
   intro: {
     statement:
       "Uy uchun kundalik zarur narsalarni bir tom ostiga jamladik: choynak, parma va hammom sochig'i bir-biridan bir necha qator naridagina.",
-    categories: "bo'lim",
-    products: "mahsulot katalogda",
-    photos: "do'kondan surat",
   },
   catSection: {
     title: "Bo'limlar",
     lead: "Kerakli bo'limni tanlang va undagi mahsulotlarni ko'ring.",
     view: "Mahsulotlarni ko'rish",
     count: (n: number) => `${n} ta mahsulot`,
+    soon: "Tez orada",
   },
   products: {
     title: "Tanlangan mahsulotlar",
@@ -67,6 +64,7 @@ const uz = {
     title: "Katalog",
     lead: "Mahsulotlarni bo'lim bo'yicha saralang yoki nomi bo'yicha qidiring.",
     search: "Mahsulotni qidirish…",
+    searchCta: "Qidirish",
     results: (n: number) => `${n} ta mahsulot`,
     noResults: "Hech narsa topilmadi. Boshqa so'z bilan qidirib ko'ring.",
     loadMore: "Yana ko'rsatish",
@@ -126,6 +124,7 @@ const uz = {
     open: "Kattalashtirish",
     prev: "Oldingi",
     next: "Keyingi",
+    play: "Videoni ko'rish",
   },
   about: {
     title: "Biz haqimizda",
@@ -175,9 +174,8 @@ const ru: Dictionary = {
     main: "Главное меню",
   },
   hero: {
-    l1: "Всё",
-    l2: "необходимое —",
-    l3: "в одном месте.",
+    l1: "Всё необходимое",
+    l2: "в одном месте",
     lead: "Техника, посуда, товары для ванной и дома, бытовая химия, инструменты, товары для мужчин и женщин — всё в одном магазине.",
     primary: "Смотреть каталог",
     secondary: "Адрес и контакты",
@@ -186,15 +184,13 @@ const ru: Dictionary = {
   intro: {
     statement:
       "Мы собрали всё необходимое для дома под одной крышей: чайник, сверло и банное полотенце — всего в нескольких рядах друг от друга.",
-    categories: "отделов",
-    products: "товаров в каталоге",
-    photos: "фото из магазина",
   },
   catSection: {
     title: "Отделы",
     lead: "Выберите отдел и посмотрите его товары.",
     view: "Смотреть товары",
     count: (n: number) => `Товаров: ${n}`,
+    soon: "Скоро",
   },
   products: {
     title: "Избранные товары",
@@ -221,6 +217,7 @@ const ru: Dictionary = {
     title: "Каталог",
     lead: "Отфильтруйте товары по отделу или найдите по названию.",
     search: "Поиск товара…",
+    searchCta: "Найти",
     results: (n: number) => `Найдено: ${n}`,
     noResults: "Ничего не найдено. Попробуйте другой запрос.",
     loadMore: "Показать ещё",
@@ -280,6 +277,7 @@ const ru: Dictionary = {
     open: "Увеличить",
     prev: "Предыдущее",
     next: "Следующее",
+    play: "Смотреть видео",
   },
   about: {
     title: "О нас",

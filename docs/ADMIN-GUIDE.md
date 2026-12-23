@@ -14,7 +14,7 @@ Everything you change appears on the website within a few seconds.
 | **Mahsulotlar** | Add, edit, hide, copy and delete products |
 | **Bo'limlar** | Departments and their subcategories |
 | **Bosh sahifa** | Which products appear on the homepage and in what order |
-| **Do'kon suratlari** | Real photos of the shop (gallery), and the homepage main photo |
+| **Do'kon suratlari** | Real photos of the shop (gallery), shown on the homepage and in the gallery |
 | **Videolar** | Shop and product videos |
 | **Aksiyalar** | Promotion banners with start and end dates |
 | **Sayt sozlamalari** | Phone, Telegram, Instagram, address, map link, hours, texts, logo |
@@ -89,6 +89,20 @@ Add with **Mahsulot qo'shish**, reorder with the arrows, remove with
 
 The title, text and main photo at the top of the homepage are in
 **Sayt sozlamalari**; the main photo can also be chosen in **Do'kon suratlari**.
+
+### Where each photo and video appears
+
+| Place on the homepage | Where it comes from |
+| --- | --- |
+| Large department photos at the top | The department's own photo (**Bo'limlar**). Without one: the first product you put in that department's homepage row |
+| Large product in each department row | The first of the five products in that row (**Bosh sahifa**) |
+| Photo beside the address | Your first horizontal photo in **Do'kon suratlari**. Until you add one, a default shop photo is shown |
+| Video | The first published video in **Videolar**. Upright phone videos keep their shape |
+| Background behind the main title (optional) | **Sozlamalar → Bosh sahifa surati** |
+| Logo | **Sozlamalar** |
+
+The video, gallery photos and promotion appear in the middle of the page as
+soon as you publish one; until then the shop's address block stands there.
 
 ## Videos
 
