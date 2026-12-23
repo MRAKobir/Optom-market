@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, ViewTransition } from "react";
+import { SHOW_PRICES } from "@/lib/features";
 import { formatPrice } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { departmentOf, loc, type ProductWithImages, type Video } from "@/lib/types";
@@ -94,9 +95,9 @@ export function ProductDetail({
               {product.is_featured && <span className="rounded-full bg-white px-3 py-1 text-[0.82rem] font-medium">{t.products.badgeFeatured}</span>}
             </div>
             <h1 className="mt-4 font-display text-[clamp(1.9rem,3.2vw,3rem)] leading-[1.06] font-normal tracking-[-0.028em] text-balance">{name}</h1>
-            <p className="mt-6 text-[1.6rem] font-semibold tracking-[-0.02em] tabular-nums">
+            {SHOW_PRICES && <p className="mt-6 text-[1.6rem] font-semibold tracking-[-0.02em] tabular-nums">
               {product.price != null ? formatPrice(product.price, locale) : <span className="text-[1.25rem] font-medium text-cobalt">{t.products.priceOnRequest}</span>}
-            </p>
+            </p>}
             <Availability value={product.availability} className="mt-3 text-[0.92rem]" />
             {description && (
               <div className="mt-8 border-t border-line pt-6">

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { SHOW_AVAILABILITY, SHOW_PRICES } from "@/lib/features";
 import { formatPrice } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
 import { departmentOf, loc, mainImage, type ProductWithImages } from "@/lib/types";
@@ -59,12 +60,14 @@ export function ProductCard({
             {name}
           </Link>
         </h3>
-        <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-2">
-          <p className={`font-semibold tracking-[-0.01em] tabular-nums ${feature ? "text-[1.02rem] lg:text-[1.2rem]" : "text-[1.02rem]"}`}>
-            {product.price != null ? formatPrice(product.price, locale) : <span className="text-[0.92rem] font-medium text-cobalt">{t.products.priceOnRequest}</span>}
-          </p>
-          <Availability value={product.availability} className="" />
-        </div>
+        {(SHOW_PRICES || SHOW_AVAILABILITY) && (
+          <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-2">
+            {SHOW_PRICES && <p className={`font-semibold tracking-[-0.01em] tabular-nums ${feature ? "text-[1.02rem] lg:text-[1.2rem]" : "text-[1.02rem]"}`}>
+              {product.price != null ? formatPrice(product.price, locale) : <span className="text-[0.92rem] font-medium text-cobalt">{t.products.priceOnRequest}</span>}
+            </p>}
+            <Availability value={product.availability} className="" />
+          </div>
+        )}
       </div>
     </article>
   );
@@ -72,7 +75,7 @@ export function ProductCard({
 
 export function Availability({ value, className = "mt-1.5" }: { value: ProductWithImages["availability"]; className?: string }) {
   const { t } = useShop();
-  if (value === "hidden" || !value) return null;
+  if (!SHOW_AVAILABILITY || value === "hidden" || !value) return null;
   const on = value === "available";
   return (
     <p className={`flex items-center gap-1.5 text-[0.84rem] text-muted ${className}`}>

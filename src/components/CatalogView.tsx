@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useMemo, useState } from "react";
+import { SHOW_PRICES } from "@/lib/features";
 import { departments, loc, subcategories, type Category, type ProductWithImages } from "@/lib/types";
 import { ChevronLeft, Close, Search, Sort } from "./Icons";
 import { ProductCard } from "./ProductCard";
 import { useShop } from "./ShopProvider";
 
 const PAGE = 24;
-const SORTS = ["newest", "price_asc", "price_desc", "name"] as const;
-type Sort = (typeof SORTS)[number];
+type Sort = "newest" | "price_asc" | "price_desc" | "name";
+const SORTS: Sort[] = SHOW_PRICES ? ["newest", "price_asc", "price_desc", "name"] : ["newest", "name"];
 
 // Case-, apostrophe- and script-tolerant matching ("o'g'il" = "oʻgʻil").
 const norm = (s: string) =>
@@ -111,8 +112,8 @@ export function CatalogView({ products, department }: { products: ProductWithIma
               className="h-12 w-12 appearance-none rounded-full border border-line bg-white text-[0.92rem] text-transparent outline-none focus:border-cobalt sm:w-auto sm:appearance-auto sm:px-4 sm:text-graphite [&>option]:text-graphite"
             >
               <option value="newest">{t.catalog.sortNewest}</option>
-              <option value="price_asc">{t.catalog.sortPriceAsc}</option>
-              <option value="price_desc">{t.catalog.sortPriceDesc}</option>
+              {SHOW_PRICES && <option value="price_asc">{t.catalog.sortPriceAsc}</option>}
+              {SHOW_PRICES && <option value="price_desc">{t.catalog.sortPriceDesc}</option>}
               <option value="name">{t.catalog.sortName}</option>
             </select>
           </label>

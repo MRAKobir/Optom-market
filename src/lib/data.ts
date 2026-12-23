@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { isSupabaseConfigured } from "./supabase/env";
+import { SHOW_AVAILABILITY, SHOW_PRICES } from "./features";
 import { publicClient } from "./supabase/public";
 import type { Category, GalleryPhoto, ProductWithImages, Promotion, Settings, Video } from "./types";
 
@@ -20,6 +21,11 @@ const BASE_FIELDS =
   "id,name_uz,name_ru,description_uz,description_ru,category_id,price,is_published,is_featured,is_new,show_on_home," +
   "home_order,availability,video_id,created_at,updated_at";
 const IMAGE_FIELDS = "product_images(id,product_id,path,thumb_path,width,height,sort_order)";
+
+/** Switched-off details are dropped here, so they never reach the visitor's browser. */
+function forVisitors<T extends ProductWithImages>(p: T): T {
+  return { ...p, price: SHOW_PRICES ? p.price : null, availability: SHOW_AVAILABILITY ? p.availability : "hidden" };
+}
 
 function fail(where: string, error: { message: string } | null) {
   if (error) throw new Error(`${where}: ${error.message}`);
@@ -60,7 +66,7 @@ export const getProducts = cache(async (): Promise<ProductWithImages[]> => {
     .limit(1, { referencedTable: "product_images" })
     .limit(3000);
   fail("products", error);
-  return (data ?? []) as unknown as ProductWithImages[];
+  return ((data ?? []) as unknown as ProductWithImages[]).map(forVisitors);
 });
 
 /** One published product with every photo and its linked (published) video. */
@@ -73,7 +79,7 @@ export const getProduct = cache(async (id: string): Promise<ProductFull | null> 
     .eq("is_published", true)
     .maybeSingle();
   fail("product", error);
-  return (data as unknown as ProductFull) ?? null;
+  return data ? forVisitors(data as unknown as ProductFull) : null;
 });
 
 export const getVideos = cache(async (): Promise<Video[]> => {

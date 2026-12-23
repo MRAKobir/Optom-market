@@ -6,6 +6,10 @@ switch at the bottom of the menu). **Chiqish** signs you out.
 
 Everything you change appears on the website within a few seconds.
 
+> **Prices and availability are currently switched off on the website.** You can
+> still enter them in the admin panel; visitors do not see them. A developer
+> turns them back on in `src/lib/features.ts`.
+
 ## Menu
 
 | Menu item | What it is for |
