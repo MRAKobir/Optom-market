@@ -154,9 +154,9 @@ export function ProductDetail({
       {!preview && actions.length > 0 && (
         <div className="sticky bottom-3 z-40 mt-12 flex gap-2 rounded-full bg-glaze p-1.5 text-white shadow-[0_18px_40px_-16px_rgba(8,18,54,0.7)] lg:hidden">
           {actions.slice(0, 2).map((a, i) => (
-            <a key={a.key} href={a.href!} target={a.href!.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className={`btn w-auto! min-w-0 flex-1 px-3! ${i === 0 ? "btn-gilt" : ""}`}>
-              {a.key === "telegram" ? <Telegram className="h-5 w-5 shrink-0" /> : a.key === "phone" ? <Phone className="h-5 w-5 shrink-0" /> : null}
-              <span className="truncate">{a.action}</span>
+            <a key={a.key} href={a.href!} target={a.href!.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className={`btn w-auto! min-w-0 flex-1 gap-1.5! px-2! text-[0.85rem]! ${i === 0 ? "btn-gilt" : ""}`}>
+              {a.key === "telegram" ? <Telegram className="h-4 w-4 shrink-0" /> : a.key === "phone" ? <Phone className="h-4 w-4 shrink-0" /> : null}
+              <span className="text-center leading-[1.15] whitespace-normal">{a.action}</span>
             </a>
           ))}
         </div>

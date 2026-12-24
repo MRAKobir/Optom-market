@@ -168,7 +168,7 @@ export function Header() {
             {t.nav.close}
           </button>
         </div>
-        <nav aria-label={t.nav.main} className="flex-1 overflow-y-auto px-5 pt-4 pb-8 sm:px-8">
+        <nav aria-label={t.nav.main} className="flex-1 overflow-y-auto px-5 pb-8 sm:px-8 sm:pt-4">
           <ul className="border-t border-white/15">
             {[{ href: "/", label: t.nav.home }, ...pages].map((p, i) => (
               <li
@@ -180,8 +180,8 @@ export function Header() {
                   transform: open ? "none" : "translateY(12px)",
                 }}
               >
-                <Link href={p.href} onClick={() => setOpen(false)} className="block py-4">
-                  <span className="font-display text-[1.75rem] tracking-[-0.02em]">{p.label}</span>
+                <Link href={p.href} onClick={() => setOpen(false)} className="block py-2.5 sm:py-4">
+                  <span className="font-display text-[1.4rem] sm:text-[1.75rem] tracking-[-0.02em]">{p.label}</span>
                 </Link>
               </li>
             ))}

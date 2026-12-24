@@ -30,7 +30,7 @@ export function Hero({ aisles }: { aisles: Aisle[] }) {
 
   const intro = (
     <>
-      <p className="max-w-[34rem] text-[1rem] leading-[1.6] whitespace-pre-line text-white/75 sm:text-[1.06rem]">{lead}</p>
+      <p className="max-w-[34rem] text-[0.9rem] leading-[1.55] whitespace-pre-line text-white/75 sm:text-[1.06rem] sm:leading-[1.6]">{lead}</p>
       <form
         role="search"
         action="/products"
@@ -39,17 +39,17 @@ export function Hero({ aisles }: { aisles: Aisle[] }) {
           const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
           router.push(q ? `/products?q=${encodeURIComponent(q)}` : "/products");
         }}
-        className="mt-5 flex h-14 max-w-[34rem] items-center rounded-full bg-white p-1.5 pl-5 text-graphite focus-within:ring-2 focus-within:ring-gilt"
+        className="mt-4 flex h-12 max-w-[34rem] items-center rounded-full bg-white p-1 pl-4 sm:mt-5 sm:h-14 sm:p-1.5 sm:pl-5 text-graphite focus-within:ring-2 focus-within:ring-gilt"
       >
-        <Search className="h-5 w-5 shrink-0 text-muted" />
+        <Search className="h-4 w-4 shrink-0 text-muted sm:h-5 sm:w-5" />
         <input
           type="search"
           name="q"
           aria-label={t.catalog.search}
           placeholder={t.catalog.search}
-          className="h-full min-w-0 flex-1 bg-transparent px-3 text-[1rem] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          className="h-full min-w-0 flex-1 bg-transparent px-3 text-[0.92rem] outline-none sm:text-[1rem] placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
         />
-        <button type="submit" className="btn btn-gilt h-11 px-5 hover:bg-gilt">{t.catalog.searchCta}</button>
+        <button type="submit" className="btn btn-gilt h-10 px-4 text-[0.88rem] hover:bg-gilt sm:h-11 sm:px-5 sm:text-[0.95rem]">{t.catalog.searchCta}</button>
       </form>
     </>
   );
@@ -62,8 +62,8 @@ export function Hero({ aisles }: { aisles: Aisle[] }) {
           <div className="absolute inset-0 bg-gradient-to-r from-glaze via-glaze/70 to-glaze/30" />
         </div>
       )}
-      <div className="shell grid gap-6 pt-24 pb-6 sm:pt-28 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pt-28 lg:pb-8">
-        <h1 className="font-display text-[clamp(2.3rem,4.8vw,4.4rem)] leading-[0.98] font-normal tracking-[-0.035em] text-balance lg:col-span-7">
+      <div className="shell grid gap-6 pt-[76px] pb-4 sm:pt-28 sm:pb-6 lg:grid-cols-12 lg:items-end lg:gap-10 lg:pt-28 lg:pb-8">
+        <h1 className="font-display text-[clamp(1.7rem,4.8vw,4.4rem)] leading-[1.02] sm:leading-[0.98] font-normal tracking-[-0.035em] text-balance lg:col-span-7">
           {customTitle || (
             <>
               <span className="block">{t.hero.l1}</span>
@@ -89,7 +89,7 @@ export function Hero({ aisles }: { aisles: Aisle[] }) {
         ))}
       </ul>
 
-      <div className="shell py-8 lg:hidden">{intro}</div>
+      <div className="shell py-5 sm:py-8 lg:hidden">{intro}</div>
 
       {aisles.length > 0 && (
         <ul className="grid grid-cols-2 gap-[3px] lg:mt-[3px] lg:flex lg:h-[440px]">

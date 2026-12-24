@@ -32,6 +32,8 @@
   @media (min-width: 640px) { .shell { padding-inline: 2rem; } }
   @media (min-width: 1024px) { .shell { padding-inline: 3rem; } }
 
+  @media (max-width: 639px) { .h-section.h-section { font-size: 1.6rem; } }
+
   .h-section {
     font-family: var(--font-display);
     font-variation-settings: "FLAR" 100, "VOLM" 40;

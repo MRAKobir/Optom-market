@@ -20,8 +20,8 @@ export function Footer() {
     <footer className="bg-glaze text-white">
       {/* A tilework frieze, one star high, closes the page. */}
       <Girih className="block h-16 w-full border-b border-gilt/40 bg-glaze-deep text-gilt/55" />
-      <div className="shell pt-16 sm:pt-20">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
+      <div className="shell pt-10 sm:pt-20">
+        <div className="grid gap-8 sm:grid-cols-2 sm:gap-12 lg:grid-cols-12">
           <div className="lg:col-span-3">
             <Logo name={name} logoUrl={mediaUrl(settings.logo_path)} inverted className="[--color-paper:var(--color-glaze)]" />
             <p className="mt-6 max-w-[22rem] font-display text-[1.5rem] leading-[1.2] tracking-[-0.018em]">{t.footer.tagline}</p>
@@ -29,10 +29,10 @@ export function Footer() {
           {categories.length > 0 && (
             <nav aria-label={t.footer.sections} className="lg:col-span-4">
               <h2 className="text-[0.85rem] text-white/60">{t.footer.sections}</h2>
-              <ul className="mt-4 gap-x-8 lg:columns-2 [&>li]:mb-2.5 [&>li]:break-inside-avoid">
+              <ul className="mt-3 columns-2 gap-x-5 text-[0.9rem] sm:columns-1 sm:text-[1rem] lg:columns-2 lg:gap-x-8 [&>li]:break-inside-avoid">
                 {categories.map((c) => (
                   <li key={c.id}>
-                    <Link href={`/products/${c.slug}`} className="text-white/85 transition-colors hover:text-white">
+                    <Link href={`/products/${c.slug}`} className="inline-block py-1.5 text-white/85 transition-colors hover:text-white">
                       {loc(c, "name", locale)}
                     </Link>
                   </li>
@@ -42,10 +42,10 @@ export function Footer() {
           )}
           <nav aria-label={t.footer.pages} className="lg:col-span-2">
             <h2 className="text-[0.85rem] text-white/60">{t.footer.pages}</h2>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3 columns-2 gap-x-5 text-[0.9rem] sm:columns-1 sm:text-[1rem]">
               {pages.map((p) => (
                 <li key={p.href}>
-                  <Link href={p.href} className="text-white/85 transition-colors hover:text-white">{p.label}</Link>
+                  <Link href={p.href} className="inline-block py-1.5 text-white/85 transition-colors hover:text-white">{p.label}</Link>
                 </li>
               ))}
             </ul>
@@ -70,7 +70,7 @@ export function Footer() {
           )}
         </div>
 
-        <div className="mt-16 flex flex-col gap-5 border-t border-white/15 py-6 text-[0.82rem] text-white/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-5 border-t border-white/15 py-6 text-[0.82rem] text-white/60 sm:mt-16 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {name}. {t.footer.rights}</p>
           <div className="flex items-center gap-5">
             <LanguageSwitch invert />

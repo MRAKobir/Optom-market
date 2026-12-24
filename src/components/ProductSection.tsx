@@ -31,12 +31,22 @@ export function ProductSection({
   if (!products.length) return null;
   const composed = products.length === 5;
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="py-14 sm:py-20 lg:py-24">
+    <section id={id} aria-labelledby={`${id}-title`} className="py-8 sm:py-20 lg:py-24">
       <div className="shell">
-        <SectionHeading id={`${id}-title`} title={title} lead={lead} aside={<Link href={href} className="link-line mb-1.5 text-cobalt">{linkLabel}</Link>} />
+        <SectionHeading
+          id={`${id}-title`}
+          title={title}
+          lead={lead}
+          aside={
+            // On phones the link always sits under the title, short or long.
+            <div className="w-full sm:w-auto">
+              <Link href={href} className="link-line mb-1.5 inline-block py-1 text-cobalt">{linkLabel}</Link>
+            </div>
+          }
+        />
       </div>
       <ul
-        className={`shell no-scrollbar mt-8 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto sm:scroll-px-8 sm:gap-4 lg:mt-10 lg:grid lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9 lg:overflow-visible ${composed ? "lg:grid-rows-2" : ""}`}
+        className={`shell no-scrollbar mt-4 flex sm:mt-8 snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto sm:scroll-px-8 sm:gap-4 lg:mt-10 lg:grid lg:grid-cols-4 lg:gap-x-5 lg:gap-y-9 lg:overflow-visible ${composed ? "lg:grid-rows-2" : ""}`}
       >
         {products.map((p, i) => {
           const feature = composed && i === 0;
