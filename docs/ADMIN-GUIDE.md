@@ -98,7 +98,8 @@ an optional background photo (also selectable in **Do'kon suratlari**).
 
 | Place on the homepage | Where it comes from |
 | --- | --- |
-| Large department photos at the top | The department's own photo (**Bo'limlar**). Without one: the first product you put in that department's homepage row |
+| The two shopfront photos at the very top | **Sayt sozlamalari → 1-do'kon surati / 2-do'kon surati**. Until you choose others, the prepared photos are shown |
+| Large department photos below them | The department's own photo (**Bo'limlar**). Without one: the first product you put in that department's homepage row |
 | Large product in each department row | The first of the five products in that row (**Bosh sahifa**) |
 | Photo beside the address | Your first horizontal photo in **Do'kon suratlari**. Until you add one, a default shop photo is shown |
 | Video | The first published video in **Videolar**. Upright phone videos keep their shape |

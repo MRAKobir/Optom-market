@@ -107,12 +107,14 @@ export async function unreferenced(sb: SupabaseClient, paths: (string | null | u
   if (!list.length) return [];
   const [{ data: g }, { data: s }] = await Promise.all([
     sb.from("gallery_photos").select("path,thumb_path").or(`path.in.(${list.map(q).join(",")}),thumb_path.in.(${list.map(q).join(",")})`),
-    sb.from("website_settings").select("logo_path,hero_image_path").eq("id", 1).maybeSingle(),
+    sb.from("website_settings").select("logo_path,hero_image_path,market1_image_path,market2_image_path").eq("id", 1).maybeSingle(),
   ]);
   const used = new Set<string>();
   g?.forEach((r) => (used.add(r.path), used.add(r.thumb_path)));
   if (s?.logo_path) used.add(s.logo_path);
   if (s?.hero_image_path) used.add(s.hero_image_path);
+  if (s?.market1_image_path) used.add(s.market1_image_path);
+  if (s?.market2_image_path) used.add(s.market2_image_path);
   return list.filter((p) => !used.has(p));
 }
 

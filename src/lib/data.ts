@@ -13,7 +13,7 @@ export type ProductFull = ProductWithImages & { video: Video | null };
 const EMPTY_SETTINGS: Settings = {
   id: 1, business_name: "", logo_path: null, phone: "", telegram_url: "", instagram_url: "", maps_url: "",
   address_uz: "", address_ru: "", hours_uz: "", hours_ru: "", hero_title_uz: "", hero_title_ru: "",
-  hero_text_uz: "", hero_text_ru: "", hero_image_path: null, about_title_uz: "", about_title_ru: "",
+  hero_text_uz: "", hero_text_ru: "", hero_image_path: null, market1_image_path: null, market2_image_path: null, about_title_uz: "", about_title_ru: "",
   about_uz: "", about_ru: "", why_items: [], updated_at: "",
 };
 

@@ -12,6 +12,7 @@ import { Bilingual, Button, Card, Field, IconButton, Input, PageHeader, Textarea
 const KEYS = [
   "business_name", "logo_path", "phone", "telegram_url", "instagram_url", "maps_url", "address_uz", "address_ru",
   "hours_uz", "hours_ru", "hero_title_uz", "hero_title_ru", "hero_text_uz", "hero_text_ru", "hero_image_path",
+  "market1_image_path", "market2_image_path",
   "about_title_uz", "about_title_ru", "about_uz", "about_ru", "why_items",
 ] as const;
 
@@ -47,7 +48,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     const r = await saveSettings(form);
     setSaving(false);
     if (!r.ok) return setError(errorText(r.error));
-    uploads.settle([form.logo_path, form.hero_image_path]);
+    uploads.settle([form.logo_path, form.hero_image_path, form.market1_image_path, form.market2_image_path]);
     // The server normalises links (e.g. @name → https://t.me/name).
     setForm(pick(r.settings as Settings));
     toast("success", t.common.saved);
@@ -94,6 +95,10 @@ export function SettingsForm({ settings }: { settings: Settings }) {
               <Field label={s.heroTextUz} optional={t.common.optional}>{(id) => <Textarea id={id} rows={3} maxLength={600} {...text("hero_text_uz")} />}</Field>
               <Field label={s.heroTextRu} optional={t.common.optional}>{(id) => <Textarea id={id} rows={3} maxLength={600} {...text("hero_text_ru")} />}</Field>
             </Bilingual>
+            <div className="grid gap-5 md:grid-cols-2">
+              <ImageField label={s.market1Image} hint={s.marketImageHint} value={form.market1_image_path} onChange={(p) => set("market1_image_path", p)} folder="site" track={uploads.track} frame="aspect-[30/19]" />
+              <ImageField label={s.market2Image} hint={s.marketImageHint} value={form.market2_image_path} onChange={(p) => set("market2_image_path", p)} folder="site" track={uploads.track} frame="aspect-[30/19]" />
+            </div>
             <ImageField label={s.heroImage} hint={s.heroImageHint} value={form.hero_image_path} onChange={(p) => set("hero_image_path", p)} folder="site" track={uploads.track} frame="aspect-[16/10]" />
           </div>
         </Card>

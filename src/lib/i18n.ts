@@ -28,6 +28,12 @@ const uz = {
     secondary: "Manzil va aloqa",
     storefront: "Do'konning tashqi ko'rinishi",
   },
+  markets: {
+    one: "Parfyumeriya do'koni",
+    oneText: "Parfyumeriya, pampers, o'yinchoqlar, kanstovarlar",
+    two: "Qurilish mollari do'koni",
+    twoText: "Dekarama, Oscar, EPA, Ferro, Dusel",
+  },
   intro: {
     statement:
       "Uy uchun kundalik zarur narsalarni bir tom ostiga jamladik: choynak, parma va hammom sochig'i bir-biridan bir necha qator naridagina.",
@@ -180,6 +186,12 @@ const ru: Dictionary = {
     primary: "Смотреть каталог",
     secondary: "Адрес и контакты",
     storefront: "Вход в магазин",
+  },
+  markets: {
+    one: "Магазин парфюмерии",
+    oneText: "Парфюмерия, памперсы, игрушки, канцтовары",
+    two: "Магазин стройматериалов",
+    twoText: "Dekarama, Oscar, EPA, Ferro, Dusel",
   },
   intro: {
     statement:

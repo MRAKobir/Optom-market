@@ -20,6 +20,8 @@ export type SettingsInput = {
   hero_text_uz: string;
   hero_text_ru: string;
   hero_image_path: string | null;
+  market1_image_path: string | null;
+  market2_image_path: string | null;
   about_title_uz: string;
   about_title_ru: string;
   about_uz: string;
@@ -56,6 +58,9 @@ export async function saveSettings(input: SettingsInput) {
     if (input.hero_image_path && !(isSafePath(input.hero_image_path, "site/") || isSafePath(input.hero_image_path, "gallery/"))) {
       throw new ActionError("invalid");
     }
+    for (const path of [input.market1_image_path, input.market2_image_path]) {
+      if (path && !isSafePath(path, "site/")) throw new ActionError("invalid");
+    }
     const why = (Array.isArray(input.why_items) ? input.why_items : [])
       .map((w) => ({
         title_uz: text(w?.title_uz, 120),
@@ -82,6 +87,8 @@ export async function saveSettings(input: SettingsInput) {
       hero_text_uz: text(input.hero_text_uz, 600),
       hero_text_ru: text(input.hero_text_ru, 600),
       hero_image_path: input.hero_image_path || null,
+      market1_image_path: input.market1_image_path || null,
+      market2_image_path: input.market2_image_path || null,
       about_title_uz: text(input.about_title_uz, 160),
       about_title_ru: text(input.about_title_ru, 160),
       about_uz: text(input.about_uz, 6000),
@@ -89,11 +96,13 @@ export async function saveSettings(input: SettingsInput) {
       why_items: why,
     };
 
-    const old = one(await sb.from("website_settings").select("logo_path,hero_image_path").eq("id", 1).single());
+    const old = one(await sb.from("website_settings").select("logo_path,hero_image_path,market1_image_path,market2_image_path").eq("id", 1).single());
     const data = one(await sb.from("website_settings").update(row).eq("id", 1).select("*").single());
     const replaced = [
       old.logo_path !== row.logo_path ? old.logo_path : null,
       old.hero_image_path !== row.hero_image_path ? old.hero_image_path : null,
+      old.market1_image_path !== row.market1_image_path ? old.market1_image_path : null,
+      old.market2_image_path !== row.market2_image_path ? old.market2_image_path : null,
     ];
     await removeFiles(sb, await unreferenced(sb, replaced));
     return { settings: data };

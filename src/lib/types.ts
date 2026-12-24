@@ -114,6 +114,8 @@ export type Settings = {
   hero_text_uz: string;
   hero_text_ru: string;
   hero_image_path: string | null;
+  market1_image_path: string | null;
+  market2_image_path: string | null;
   about_title_uz: string;
   about_title_ru: string;
   about_uz: string;
