@@ -36,7 +36,7 @@ export function AdminShell({ email, businessName, children }: { email: string; b
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="flex h-16 items-center gap-2.5 px-5">
-        <StarMark className="h-7 w-7 text-cobalt" />
+        <StarMark className="h-9 w-9" />
         <div className="min-w-0 leading-tight">
           <p className="truncate font-display text-[0.98rem] font-medium tracking-[-0.03em]">{businessName}</p>
           <p className="text-[0.75rem] text-muted">{t.brand}</p>
@@ -103,7 +103,7 @@ export function AdminShell({ email, businessName, children }: { email: string; b
 
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white/90 px-4 backdrop-blur lg:hidden">
         <div className="flex items-center gap-2">
-          <StarMark className="h-6 w-6 text-cobalt" />
+          <StarMark className="h-8 w-8" />
           <span className="font-display text-[0.95rem] font-medium tracking-[-0.03em]">{t.brand}</span>
         </div>
         <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="admin-drawer" className="inline-flex h-9 items-center gap-2 rounded-full border border-line px-3.5 text-[0.88rem]">

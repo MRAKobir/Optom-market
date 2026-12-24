@@ -1,13 +1,9 @@
-/** Eight-point star (girih motif from Uzbek tilework), used when no logo is uploaded. */
+/** The shop's 3D eight-point star (girih motif from Uzbek tilework), used when no logo is uploaded. */
 export function StarMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
-      <path
-        fill="currentColor"
-        d="M16 1.5l3.9 5.1 6.4-.9-.9 6.4 5.1 3.9-5.1 3.9.9 6.4-6.4-.9L16 30.5l-3.9-5.1-6.4.9.9-6.4L1.5 16l5.1-3.9-.9-6.4 6.4.9z"
-      />
-      <circle cx="16" cy="16" r="4.2" fill="var(--color-paper)" />
-    </svg>
+    // Small, already optimised file, so it skips the image optimiser.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/images/logo-mark.webp" alt="" width={192} height={192} className={`shrink-0 object-contain ${className}`} />
   );
 }
 
@@ -15,12 +11,10 @@ export function Logo({
   name,
   logoUrl,
   className = "",
-  inverted = false,
 }: {
   name: string;
   logoUrl?: string | null;
   className?: string;
-  inverted?: boolean;
 }) {
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
@@ -29,7 +23,7 @@ export function Logo({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={logoUrl} alt="" className="h-8 w-auto max-w-[120px] object-contain" />
       ) : (
-        <StarMark className={`h-7 w-7 ${inverted ? "text-white" : "text-cobalt"}`} />
+        <StarMark className="h-9 w-9 min-[360px]:h-10 min-[360px]:w-10" />
       )}
       <span className="font-brand text-[0.92rem] whitespace-nowrap font-medium min-[360px]:text-[1.02rem] tracking-[-0.03em]">{name}</span>
     </span>

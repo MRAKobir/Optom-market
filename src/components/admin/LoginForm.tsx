@@ -43,7 +43,7 @@ export function LoginForm({ configured }: { configured: boolean }) {
     <div className="grid min-h-dvh place-items-center bg-paper px-4 py-10">
       <div className="w-full max-w-[420px]">
         <div className="mb-8 flex flex-col items-center text-center">
-          <StarMark className="h-12 w-12 text-cobalt" />
+          <StarMark className="h-16 w-16" />
           <h1 className="mt-5 font-display text-[1.6rem] font-light tracking-[-0.04em]">{t.login.title}</h1>
           <p className="mt-1.5 text-muted">{t.login.lead}</p>
         </div>

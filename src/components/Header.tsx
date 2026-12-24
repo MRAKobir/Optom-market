@@ -71,8 +71,8 @@ export function Header() {
         }`}
       >
         <div className="shell flex h-[72px] items-center justify-between gap-3 sm:gap-6">
-          <Link href="/" aria-label={`${name} — ${t.nav.home}`} className="shrink-0">
-            <Logo name={name} logoUrl={logo} inverted={!solid} className={solid ? "" : "[--color-paper:var(--color-glaze)]"} />
+          <Link href="/" aria-label={`${name} — ${t.nav.home}`} className="flex shrink-0">
+            <Logo name={name} logoUrl={logo} />
           </Link>
 
           <nav aria-label={t.nav.main} className="hidden lg:block">
@@ -158,7 +158,7 @@ export function Header() {
         }`}
       >
         <div className="flex h-[72px] items-center justify-between px-5 sm:px-8">
-          <Logo name={name} logoUrl={logo} inverted className="[--color-paper:var(--color-glaze)]" />
+          <Logo name={name} logoUrl={logo} />
           <button
             type="button"
             onClick={() => setOpen(false)}

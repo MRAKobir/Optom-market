@@ -23,7 +23,7 @@ export function Footer() {
       <div className="shell pt-10 sm:pt-20">
         <div className="grid gap-8 sm:grid-cols-2 sm:gap-12 lg:grid-cols-12">
           <div className="lg:col-span-3">
-            <Logo name={name} logoUrl={mediaUrl(settings.logo_path)} inverted className="[--color-paper:var(--color-glaze)]" />
+            <Logo name={name} logoUrl={mediaUrl(settings.logo_path)} />
             <p className="mt-6 max-w-[22rem] font-display text-[1.5rem] leading-[1.2] tracking-[-0.018em]">{t.footer.tagline}</p>
           </div>
           {categories.length > 0 && (
