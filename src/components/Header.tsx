@@ -67,7 +67,7 @@ export function Header() {
       <header
         style={{ viewTransitionName: "site-header" }}
         className={`fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,color] duration-500 ${
-          solid ? "border-line bg-paper/92 text-graphite backdrop-blur-xl" : "border-transparent text-white"
+          solid ? "border-line bg-paper/92 text-graphite backdrop-blur-xl" : "border-transparent bg-glaze text-white"
         }`}
       >
         <div className="shell flex h-[72px] items-center justify-between gap-3 sm:gap-6">
