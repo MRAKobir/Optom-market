@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { videoFiles } from "@/lib/film";
 import { mediaUrl } from "@/lib/media";
 import { loc, type GalleryPhoto, type Video } from "@/lib/types";
 import { ChevronLeft, ChevronRight, Close, Play } from "./Icons";
@@ -13,14 +14,14 @@ import { useShop } from "./ShopProvider";
  * shape (phone videos stay upright, no black bars), read from the cover photo
  * or, without one, from the video's header.
  */
-export function VideoCard({ video, invert = false }: { video: Video; invert?: boolean }) {
+export function VideoCard({ video, label, invert = false }: { video: Video; label?: string; invert?: boolean }) {
   const { t, locale } = useShop();
   const [ratio, setRatio] = useState<number | null>(null);
   const [started, setStarted] = useState(false);
   const player = useRef<HTMLVideoElement | null>(null);
-  const src = video.external_url ?? mediaUrl(video.video_path);
-  const poster = mediaUrl(video.poster_path);
+  const { src, poster } = videoFiles(video);
   const title = loc(video, "title", locale);
+  const name = label ?? title;
   const description = loc(video, "description", locale);
   const measure = useCallback((w: number, h: number) => w > 0 && h > 0 && setRatio(w / h), []);
   if (!src) return null;
@@ -40,7 +41,7 @@ export function VideoCard({ video, invert = false }: { video: Video; invert?: bo
           onLoadedMetadata={(e) => measure(e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
           onPlay={() => setStarted(true)}
           className="absolute inset-0 h-full w-full object-contain"
-          aria-label={title}
+          aria-label={name}
         >
           {/* #t shows the first frame while there is no cover photo. */}
           <source src={poster ? src : `${src}#t=0.1`} type={video.mime_type ?? undefined} />
@@ -54,7 +55,7 @@ export function VideoCard({ video, invert = false }: { video: Video; invert?: bo
               player.current?.play().catch(() => {});
             }}
             className="absolute inset-0 grid w-full place-items-center focus-visible:-outline-offset-4 focus-visible:outline-white"
-            aria-label={`${t.media.play}: ${title}`}
+            aria-label={`${t.media.play}: ${name}`}
           >
             {poster && (
               // eslint-disable-next-line @next/next/no-img-element

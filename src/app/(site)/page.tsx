@@ -1,5 +1,6 @@
 import { Categories } from "@/components/Categories";
 import { Contact } from "@/components/Contact";
+import { FilmSection } from "@/components/FilmSection";
 import { Hero, type Aisle } from "@/components/Hero";
 import { HomeSections } from "@/components/HomeSections";
 import { MediaShowcase } from "@/components/Media";
@@ -50,6 +51,7 @@ export default async function Home() {
   return (
     <>
       <Hero aisles={aisles.slice(0, MAX_AISLES)} />
+      <FilmSection video={videos[0]} />
       <Categories counts={counts} total={products.length} />
       <HomeSections
         newArrivals={newArrivals}
@@ -59,7 +61,7 @@ export default async function Home() {
           hasMedia ? (
             <>
               <Promo promo={promotions[0]} count={promotions.length} />
-              <MediaShowcase photos={gallery} videos={videos} />
+              <MediaShowcase photos={gallery} videos={videos.slice(1)} />
             </>
           ) : (
             store

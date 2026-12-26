@@ -102,14 +102,21 @@ an optional background photo (also selectable in **Do'kon suratlari**).
 | Large department photos below them | The department's own photo (**Bo'limlar**). Without one: the first product you put in that department's homepage row |
 | Large product in each department row | The first of the five products in that row (**Bosh sahifa**) |
 | Photo beside the address | Your first horizontal photo in **Do'kon suratlari**. Until you add one, a default shop photo is shown |
-| Video | The first published video in **Videolar**. Upright phone videos keep their shape |
+| Video, right under the two shopfronts | The first published video in **Videolar**. Upright phone videos keep their shape |
 | Background behind the main title (optional) | **Sayt sozlamalari → Bosh sahifa surati** |
 | Logo | **Sayt sozlamalari** |
 
-The video, gallery photos and promotion appear in the middle of the page as
-soon as you publish one; until then the shop's address block stands there.
+Gallery photos and the promotion appear in the middle of the page as soon as
+you publish one.
 
 ## Videos
+
+The shop film "Do'kon bo'ylab sayr" is stored with the website, not in your
+photo/video storage, so it uses none of the 1 GB. To hide it, switch it off in
+**Videolar**. To replace it, open it, upload your own file and save; the
+department list beside the film belongs to this film only and disappears. The
+shop's name and phone number are part of the picture: if they change, the film
+has to be made again.
 
 1. **Videolar → Yangi video**. Enter the title in both languages.
 2. Upload an MP4 or WebM file (up to 50 MB; a progress bar shows the upload),

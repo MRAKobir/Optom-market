@@ -131,6 +131,8 @@ const uz = {
     prev: "Oldingi",
     next: "Keyingi",
     play: "Videoni ko'rish",
+    length: (s: number) => `${s} soniya`,
+    toProducts: "Mahsulotlar",
   },
   about: {
     title: "Biz haqimizda",
@@ -290,6 +292,8 @@ const ru: Dictionary = {
     prev: "Предыдущее",
     next: "Следующее",
     play: "Смотреть видео",
+    length: (s: number) => `${s} секунд`,
+    toProducts: "Товары",
   },
   about: {
     title: "О нас",
