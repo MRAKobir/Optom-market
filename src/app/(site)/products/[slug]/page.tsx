@@ -5,7 +5,7 @@ import { CatalogBack, CatalogView } from "@/components/CatalogView";
 import { PageBand } from "@/components/PageBand";
 import { PageHeading } from "@/components/PageHeading";
 import { ProductDetail } from "@/components/ProductDetail";
-import { getCategories, getProduct, getProducts } from "@/lib/data";
+import { getCategories, getProduct, getProducts, getSettings } from "@/lib/data";
 import { mediaUrl } from "@/lib/media";
 import { categoryTree, departmentOf, mainImage } from "@/lib/types";
 
@@ -33,12 +33,18 @@ export async function generateMetadata({ params }: PageProps<"/products/[slug]">
   const { slug } = await params;
   const page = await resolve(slug);
   if (!page) return {};
-  if (page.kind === "department") return { title: page.department.name_uz };
+  const shop = (await getSettings()).business_name;
+  // Pages are served in Uzbek; naming the Russian title too lets people who
+  // search in Russian find them.
+  const names = (r: { name_uz: string; name_ru: string }) => [...new Set([r.name_uz, r.name_ru].filter(Boolean))].join(" / ");
+  if (page.kind === "department") {
+    return { title: page.department.name_uz, description: [names(page.department), shop].filter(Boolean).join(" — ") };
+  }
   const p = page.product;
   const img = mainImage(p);
   return {
     title: p.name_uz || p.name_ru,
-    description: (p.description_uz || p.description_ru).slice(0, 160) || undefined,
+    description: (p.description_uz || p.description_ru).slice(0, 160) || [names(p), shop].filter(Boolean).join(" — "),
     openGraph: img ? { images: [{ url: mediaUrl(img.path)!, width: img.width, height: img.height }] } : undefined,
   };
 }

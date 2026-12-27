@@ -4,6 +4,8 @@ import { Header } from "@/components/Header";
 import { ShopProvider } from "@/components/ShopProvider";
 import { getCategories, getSettings } from "@/lib/data";
 import { dictionaries } from "@/lib/i18n";
+import { mediaUrl } from "@/lib/media";
+import { SITE_URL } from "@/lib/site";
 
 // Public pages are cached and rebuilt in the background at most hourly.
 // Saving anything in the admin panel refreshes them immediately.
@@ -14,16 +16,31 @@ export async function generateMetadata(): Promise<Metadata> {
   const name = s.business_name || "Optom Market";
   const description = s.hero_text_uz || dictionaries.uz.hero.lead;
   return {
+    metadataBase: new URL(SITE_URL),
+    // Each page names its own address, so copies elsewhere are not preferred.
+    alternates: { canonical: "./" },
     title: { default: `${name} — ${dictionaries.uz.footer.tagline}`, template: `%s — ${name}` },
     description,
-    openGraph: { siteName: name, type: "website", description },
+    openGraph: { siteName: name, type: "website", description, images: [s.market1_image_path ? mediaUrl(s.market1_image_path)! : "/images/market-perfumery.jpg"] },
   };
 }
 
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
+  // The shop's own details in the form search engines read; empty fields are left out.
+  const shop = {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    name: settings.business_name || "Optom Market",
+    url: SITE_URL,
+    image: mediaUrl(settings.market1_image_path) ?? `${SITE_URL}/images/market-perfumery.jpg`,
+    telephone: settings.phone || undefined,
+    address: settings.address_uz ? { "@type": "PostalAddress", streetAddress: settings.address_uz, addressCountry: "UZ" } : undefined,
+    sameAs: [settings.telegram_url, settings.instagram_url].filter(Boolean),
+  };
   return (
     <ShopProvider settings={settings} categories={categories}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(shop).replace(/</g, "\\u003c") }} />
       <Header />
       <main id="main">{children}</main>
       <Footer />

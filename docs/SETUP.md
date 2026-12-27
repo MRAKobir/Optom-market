@@ -129,3 +129,11 @@ npx next typegen && npx tsc --noEmit
 npm run lint
 npm run build
 ```
+
+## Google
+
+`/sitemap.xml` lists every published page and `/robots.txt` points to it; both
+update by themselves. To make Google visit sooner, add the site in Google Search
+Console and submit `sitemap.xml`. When the shop gets its own domain, set
+`NEXT_PUBLIC_SITE_URL` (for example `https://example.uz`) at the host and
+redeploy, so search engines are told the new address.
