@@ -28,19 +28,20 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
   // The shop's own details in the form search engines read; empty fields are left out.
+  const name = settings.business_name || "Optom Market";
   const shop = {
-    "@context": "https://schema.org",
     "@type": "Store",
-    name: settings.business_name || "Optom Market",
+    name,
     url: SITE_URL,
     image: mediaUrl(settings.market1_image_path) ?? `${SITE_URL}/images/market-perfumery.jpg`,
     telephone: settings.phone || undefined,
     address: settings.address_uz ? { "@type": "PostalAddress", streetAddress: settings.address_uz, addressCountry: "UZ" } : undefined,
     sameAs: [settings.telegram_url, settings.instagram_url].filter(Boolean),
   };
+  const facts = { "@context": "https://schema.org", "@graph": [{ "@type": "WebSite", name, url: `${SITE_URL}/`, inLanguage: ["uz", "ru"] }, shop] };
   return (
     <ShopProvider settings={settings} categories={categories}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(shop).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(facts).replace(/</g, "\\u003c") }} />
       <Header />
       <main id="main">{children}</main>
       <Footer />

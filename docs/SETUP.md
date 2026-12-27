@@ -137,3 +137,7 @@ update by themselves. To make Google visit sooner, add the site in Google Search
 Console and submit `sitemap.xml`. When the shop gets its own domain, set
 `NEXT_PUBLIC_SITE_URL` (for example `https://example.uz`) at the host and
 redeploy, so search engines are told the new address.
+
+Yandex and Bing accept a direct notice (IndexNow). The file `public/854628be06ddc27a663fa0310d48195b.txt` proves
+the notice is ours (it is public by design). To send one, open:
+`https://yandex.com/indexnow?url=https://optom-market.netlify.app/&key=854628be06ddc27a663fa0310d48195b`

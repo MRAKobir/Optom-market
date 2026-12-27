@@ -6,7 +6,9 @@ import { PageBand } from "@/components/PageBand";
 import { PageHeading } from "@/components/PageHeading";
 import { ProductDetail } from "@/components/ProductDetail";
 import { getCategories, getProduct, getProducts, getSettings } from "@/lib/data";
+import { dictionaries } from "@/lib/i18n";
 import { mediaUrl } from "@/lib/media";
+import { SITE_URL } from "@/lib/site";
 import { categoryTree, departmentOf, mainImage } from "@/lib/types";
 
 export const revalidate = 3600;
@@ -18,6 +20,16 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // like UUIDs, so the two never collide. Pages are built on first visit (ISR).
 export async function generateStaticParams() {
   return [];
+}
+
+/** The path search engines may show above a result: Katalog › Oshxona › product. */
+function Trail({ steps }: { steps: { name: string; path: string }[] }) {
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: steps.map((s, i) => ({ "@type": "ListItem", position: i + 1, name: s.name, item: `${SITE_URL}${s.path}` })),
+  };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
 async function resolve(slug: string) {
@@ -55,11 +67,24 @@ export default async function ProductsSlugPage({ params }: PageProps<"/products/
   if (!page) notFound();
   const [categories, products] = await Promise.all([getCategories(), getProducts()]);
 
+  const catalog = { name: dictionaries.uz.catalog.title, path: "/products" };
+
   if (page.kind === "product") {
     const dept = departmentOf(categories, page.product.category_id);
     const ids = new Set(dept ? categoryTree(categories, dept.id) : []);
     const related = products.filter((p) => p.id !== page.product.id && p.category_id && ids.has(p.category_id)).slice(0, 4);
-    return <ProductDetail product={page.product} video={page.product.video} related={related} />;
+    return (
+      <>
+        <Trail
+          steps={[
+            catalog,
+            ...(dept ? [{ name: dept.name_uz, path: `/products/${dept.slug}` }] : []),
+            { name: page.product.name_uz || page.product.name_ru, path: `/products/${page.product.id}` },
+          ]}
+        />
+        <ProductDetail product={page.product} video={page.product.video} related={related} />
+      </>
+    );
   }
 
   const dept = page.department;
@@ -69,6 +94,7 @@ export default async function ProductsSlugPage({ params }: PageProps<"/products/
   const cover = mediaUrl(dept.image_path) ?? mediaUrl([...picked, ...list].map(mainImage).find(Boolean)?.path);
   return (
     <>
+      <Trail steps={[catalog, { name: dept.name_uz, path: `/products/${dept.slug}` }]} />
       <PageBand photo={cover}>
       <CatalogBack />
       <PageHeading section="catalog" leadKey={null} override={{ uz: dept.name_uz, ru: dept.name_ru }} />
