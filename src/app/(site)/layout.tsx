@@ -19,6 +19,8 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     // Each page names its own address, so copies elsewhere are not preferred.
     alternates: { canonical: "./" },
+    // Proves ownership to Google Search Console (public by design). Keep it: removing it ends the access.
+    verification: { google: "UaZhWjvzr9zyBEOdY_SOLoKcmgOAgohNSdg2_IVdu7o" },
     title: { default: `${name} — ${dictionaries.uz.footer.tagline}`, template: `%s — ${name}` },
     description,
     openGraph: { siteName: name, type: "website", description, images: [s.market1_image_path ? mediaUrl(s.market1_image_path)! : "/images/market-perfumery.jpg"] },
