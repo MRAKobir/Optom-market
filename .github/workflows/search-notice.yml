@@ -1,0 +1,36 @@
+# Tells Yandex and Bing (IndexNow) about every page listed in the sitemap, once
+# a week. The key is public by design: public/<key>.txt proves the site is ours.
+# Google does not take part in IndexNow; it reads the sitemap by itself.
+name: Search engine notice
+
+on:
+  schedule:
+    - cron: "41 2 * * 2"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/search-notice.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: https://optom-market.netlify.app
+      KEY: 854628be06ddc27a663fa0310d48195b
+    steps:
+      - name: Send the page list
+        run: |
+          curl -sSf --retry 3 "$SITE/sitemap.xml" | grep -oE "<loc>$SITE[^<]*</loc>" | sed -E 's#</?loc>##g' > pages.txt
+          echo "$(wc -l < pages.txt) pages"
+          jq -Rn --arg host "${SITE#https://}" --arg key "$KEY" '{host: $host, key: $key, urlList: [inputs]}' pages.txt > body.json
+          failed=0
+          for to in https://yandex.com/indexnow https://api.indexnow.org/indexnow; do
+            status=$(curl -sS -o reply.txt -w "%{http_code}" -H "Content-Type: application/json; charset=utf-8" --data @body.json "$to" || true)
+            echo "$to: HTTP $status $(head -c 300 reply.txt)"
+            case "$status" in 200|202) ;; *) failed=1 ;; esac
+          done
+          exit $failed

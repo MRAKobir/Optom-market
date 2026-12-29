@@ -29,13 +29,17 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
   // The shop's own details in the form search engines read; empty fields are left out.
   const name = settings.business_name || "Optom Market";
+  // The admin's Google Maps link carries the shop's position: …/@41.23,69.27,19z
+  const at = settings.maps_url?.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
   const shop = {
     "@type": "Store",
     name,
     url: SITE_URL,
     image: mediaUrl(settings.market1_image_path) ?? `${SITE_URL}/images/market-perfumery.jpg`,
     telephone: settings.phone || undefined,
-    address: settings.address_uz ? { "@type": "PostalAddress", streetAddress: settings.address_uz, addressCountry: "UZ" } : undefined,
+    address: settings.address_uz ? { "@type": "PostalAddress", streetAddress: settings.address_uz, addressLocality: "Toshkent", addressCountry: "UZ" } : undefined,
+    geo: at ? { "@type": "GeoCoordinates", latitude: Number(at[1]), longitude: Number(at[2]) } : undefined,
+    hasMap: settings.maps_url || undefined,
     sameAs: [settings.telegram_url, settings.instagram_url].filter(Boolean),
   };
   const facts = { "@context": "https://schema.org", "@graph": [{ "@type": "WebSite", name, url: `${SITE_URL}/`, inLanguage: ["uz", "ru"] }, shop] };
